@@ -129,11 +129,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } catch (InvalidArgumentException $exception) {
         $errors[] = $exception->getMessage();
-    } catch (RuntimeException $exception) {
-        $errors[] = $exception->getMessage();
     } catch (PDOException $exception) {
+        // PDOException extends RuntimeException, jadi harus ditangkap lebih dulu
+        // agar pesan SQL mentah tidak tampil ke pengguna.
         error_log($exception->getMessage());
         $errors[] = 'Data produk gagal disimpan. Periksa kembali koneksi dan struktur database.';
+    } catch (RuntimeException $exception) {
+        $errors[] = $exception->getMessage();
     }
 }
 

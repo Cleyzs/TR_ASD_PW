@@ -67,6 +67,10 @@ function product_upload_directory(): string
 
 function store_product_image(mixed $file): ?string
 {
+    if ($file === null) {
+        return null;
+    }
+
     if (!is_array($file) || !isset($file['error']) || !is_int($file['error'])) {
         throw new InvalidArgumentException('Data file gambar tidak valid.');
     }
@@ -111,6 +115,96 @@ function store_product_image(mixed $file): ?string
     }
 
     return $filename;
+}
+
+function rupiah(int|float|string $amount): string
+{
+    return 'Rp ' . number_format((float) $amount, 0, ',', '.');
+}
+
+/**
+ * Badge status pesanan (diproses -> dikirim -> selesai).
+ */
+function pesanan_status_badge(string $status): string
+{
+    $map = [
+        'diproses' => ['warning', 'Diproses'],
+        'dikirim' => ['info', 'Dikirim'],
+        'selesai' => ['success', 'Selesai'],
+    ];
+
+    [$color, $label] = $map[$status] ?? ['secondary', ucfirst($status)];
+
+    return '<span class="badge text-bg-' . $color . '">' . e($label) . '</span>';
+}
+
+/**
+ * ID user yang sedang login (di-set oleh modul autentikasi anggota 5).
+ */
+function current_user_id(): ?int
+{
+    $id = $_SESSION['user_id'] ?? null;
+
+    if (is_int($id)) {
+        return $id > 0 ? $id : null;
+    }
+
+    if (is_string($id) && ctype_digit($id)) {
+        $id = (int) $id;
+
+        return $id > 0 ? $id : null;
+    }
+
+    return null;
+}
+
+/**
+ * Halaman login. Selama modul autentikasi anggota 5 belum ada,
+ * arahkan ke dev_session.php (file bantu lokal) bila tersedia.
+ */
+function login_url(): string
+{
+    $root = dirname(__DIR__);
+
+    if (is_file($root . DIRECTORY_SEPARATOR . 'login.php')) {
+        return 'login.php';
+    }
+
+    if (is_file($root . DIRECTORY_SEPARATOR . 'dev_session.php')) {
+        return 'dev_session.php';
+    }
+
+    return 'login.php';
+}
+
+function require_user(): int
+{
+    $id = current_user_id();
+
+    if ($id !== null) {
+        return $id;
+    }
+
+    set_flash('warning', 'Silakan login terlebih dahulu untuk melanjutkan.');
+    redirect(login_url());
+}
+
+/**
+ * Halaman katalog. Selama katalog anggota 1 belum ada, pakai halaman demo.
+ */
+function katalog_url(): string
+{
+    $root = dirname(__DIR__);
+
+    if (is_file($root . DIRECTORY_SEPARATOR . 'index.php')) {
+        return 'index.php';
+    }
+
+    if (is_file($root . DIRECTORY_SEPARATOR . 'demo_produk.php')) {
+        return 'demo_produk.php';
+    }
+
+    return 'index.php';
 }
 
 function delete_product_image(?string $filename): void

@@ -1,0 +1,10 @@
+# File bantu lokal untuk uji modul sebelum login anggota 5 selesai.
+/dev_session.php
+
+# File hasil upload produk (dibuat saat runtime)
+/uploads/products/*
+!/uploads/products/.htaccess
+
+# Berkas OS/editor
+Thumbs.db
+.DS_Store
