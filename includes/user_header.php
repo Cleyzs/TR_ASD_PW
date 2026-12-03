@@ -24,13 +24,10 @@ if (is_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'logout.php')) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle ?? 'Toko Online') ?> - Toko Online UMKM</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .product-thumb { width: 64px; height: 48px; object-fit: cover; }
-        .status-dot { width: .75rem; height: .75rem; border-radius: 50%; display: inline-block; }
-    </style>
+    <link href="assets/css/user.css" rel="stylesheet">
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<body class="user-site d-flex flex-column min-vh-100">
+<nav class="navbar navbar-expand-lg navbar-light user-navbar">
     <div class="container">
         <a class="navbar-brand" href="<?= e($katalogUrl) ?>">Toko Online UMKM</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navUtama"
@@ -43,9 +40,7 @@ if (is_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'logout.php')) {
                 <li class="nav-item">
                     <a class="nav-link" href="cart.php">
                         Keranjang
-                        <?php if ($cartCount > 0): ?>
-                            <span class="badge text-bg-warning"><?= e($cartCount) ?></span>
-                        <?php endif; ?>
+                        <span class="cart-count"><?= e($cartCount) ?></span>
                     </a>
                 </li>
                 <?php if ($userId !== null): ?>
@@ -69,7 +64,7 @@ if (is_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'logout.php')) {
         </div>
     </div>
 </nav>
-<main class="container py-4 flex-grow-1">
+<main class="container py-4 flex-grow-1 user-main">
     <?php if ($flash !== null): ?>
         <div class="alert alert-<?= e($flash['type'] ?? 'info') ?> alert-dismissible fade show" role="alert">
             <?= e($flash['message'] ?? '') ?>
