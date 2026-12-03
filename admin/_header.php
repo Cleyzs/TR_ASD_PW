@@ -1,7 +1,12 @@
 <?php
 declare(strict_types=1);
 
+// Layout admin bersama (Anggota 3 + Anggota 5).
+// Dipakai halaman di admin/ (dashboard, pesanan) dan di admin/products/, admin/categories/.
+// $base = awalan link supaya menu benar dari folder mana pun.
 $flash = get_flash();
+$base = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin' ? '' : '../';
+$namaAdmin = is_string($_SESSION['nama'] ?? null) ? $_SESSION['nama'] : '';
 ?>
 <!doctype html>
 <html lang="id">
@@ -14,11 +19,15 @@ $flash = get_flash();
 <body class="bg-light">
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
-        <a class="navbar-brand" href="../products/index.php">Panel Admin</a>
-        <div class="navbar-nav">
-            <a class="nav-link" href="../products/index.php">Produk</a>
-            <a class="nav-link" href="../categories/index.php">Kategori</a>
+        <a class="navbar-brand" href="<?= e($base) ?>index.php">Panel Admin</a>
+        <div class="navbar-nav me-auto">
+            <a class="nav-link" href="<?= e($base) ?>index.php">Dashboard</a>
+            <a class="nav-link" href="<?= e($base) ?>products/index.php">Produk</a>
+            <a class="nav-link" href="<?= e($base) ?>categories/index.php">Kategori</a>
+            <a class="nav-link" href="<?= e($base) ?>pesanan.php">Pesanan</a>
         </div>
+        <span class="navbar-text me-3"><?= e($namaAdmin) ?></span>
+        <a class="btn btn-outline-light btn-sm" href="<?= e($base) ?>../logout.php">Keluar</a>
     </div>
 </nav>
 <main class="container py-4">
