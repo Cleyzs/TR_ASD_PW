@@ -41,85 +41,104 @@ $harian = db()->query(
 $pageTitle = 'Laporan Penjualan';
 require __DIR__ . '/header.php';
 ?>
-<h4 class="mb-3">Laporan Penjualan</h4>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Omzet (selesai)</div><div class="fs-5"><?= e(rupiah($omzet)) ?></div>
-    </div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Total pesanan</div><div class="fs-3"><?= e($totalPesanan) ?></div>
-    </div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Item terjual</div><div class="fs-3"><?= e($totalItem) ?></div>
-    </div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Rata-rata pesanan selesai</div><div class="fs-5"><?= e(rupiah($rataRata)) ?></div>
-    </div></div></div>
+<div class="admin-page-head">
+    <div>
+        <p class="eyebrow">Ringkasan usaha</p>
+        <h1>Laporan Penjualan</h1>
+    </div>
+    <a class="btn btn--outline btn--sm" href="index.php">Dashboard</a>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-6">
-        <div class="card h-100">
-            <div class="card-header">Rekap status pesanan</div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th>Status</th><th class="text-center">Jumlah</th><th class="text-end">Nilai</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($perStatus as $status => $data): ?>
-                        <tr>
-                            <td><?= pesanan_status_badge($status) ?></td>
-                            <td class="text-center"><?= e($data['jml']) ?></td>
-                            <td class="text-end"><?= e(rupiah($data['total'])) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+<div class="stat-grid">
+    <div class="stat-card">
+        <p class="stat-card__label">Omzet (selesai)</p>
+        <p class="stat-card__value"><?= e(rupiah($omzet)) ?></p>
     </div>
-    <div class="col-lg-6">
-        <div class="card h-100">
-            <div class="card-header">Produk terlaris</div>
-            <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead><tr><th>Produk</th><th class="text-center">Terjual</th><th class="text-end">Total</th></tr></thead>
-                    <tbody>
-                    <?php if ($terlaris === []): ?>
-                        <tr><td colspan="3" class="text-center text-muted">Belum ada penjualan.</td></tr>
-                    <?php endif; ?>
-                    <?php foreach ($terlaris as $item): ?>
-                        <tr>
-                            <td><?= e($item['nama_produk']) ?></td>
-                            <td class="text-center"><?= e($item['qty']) ?></td>
-                            <td class="text-end"><?= e(rupiah($item['total'])) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Total pesanan</p>
+        <p class="stat-card__value"><?= e($totalPesanan) ?></p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Item terjual</p>
+        <p class="stat-card__value"><?= e($totalItem) ?></p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Rata-rata pesanan selesai</p>
+        <p class="stat-card__value"><?= e(rupiah($rataRata)) ?></p>
     </div>
 </div>
 
-<div class="card mt-4">
-    <div class="card-header">Penjualan per hari (7 hari terakhir)</div>
-    <div class="table-responsive">
-        <table class="table mb-0">
-            <thead><tr><th>Tanggal</th><th class="text-center">Pesanan</th><th class="text-end">Total</th></tr></thead>
+<div class="detail-layout">
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Rekap status pesanan</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Status</th><th class="u-center">Jumlah</th><th class="u-end">Nilai</th></tr>
+                </thead>
+                <tbody>
+                <?php foreach ($perStatus as $status => $data): ?>
+                    <tr>
+                        <td><?= pesanan_status_badge($status) ?></td>
+                        <td class="u-center"><?= e($data['jml']) ?></td>
+                        <td class="u-end u-nowrap"><?= e(rupiah($data['total'])) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Produk terlaris</h2>
+        </div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr><th>Produk</th><th class="u-center">Terjual</th><th class="u-end">Total</th></tr>
+                </thead>
+                <tbody>
+                <?php if ($terlaris === []): ?>
+                    <tr><td colspan="3" class="table__empty">Belum ada penjualan.</td></tr>
+                <?php endif; ?>
+                <?php foreach ($terlaris as $item): ?>
+                    <tr>
+                        <td><?= e($item['nama_produk']) ?></td>
+                        <td class="u-center"><?= e($item['qty']) ?></td>
+                        <td class="u-end u-nowrap"><?= e(rupiah($item['total'])) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<section class="panel section-block">
+    <div class="panel__head">
+        <h2 class="panel__title">Penjualan per hari (7 hari terakhir)</h2>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr><th>Tanggal</th><th class="u-center">Pesanan</th><th class="u-end">Total</th></tr>
+            </thead>
             <tbody>
             <?php if ($harian === []): ?>
-                <tr><td colspan="3" class="text-center text-muted">Belum ada pesanan.</td></tr>
+                <tr><td colspan="3" class="table__empty">Belum ada pesanan.</td></tr>
             <?php endif; ?>
             <?php foreach ($harian as $row): ?>
                 <tr>
                     <td><?= e(date('d/m/Y', strtotime((string) $row['tanggal']))) ?></td>
-                    <td class="text-center"><?= e($row['pesanan']) ?></td>
-                    <td class="text-end"><?= e(rupiah($row['total'])) ?></td>
+                    <td class="u-center"><?= e($row['pesanan']) ?></td>
+                    <td class="u-end u-nowrap"><?= e(rupiah($row['total'])) ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-</div>
+</section>
 <?php require __DIR__ . '/footer.php'; ?>

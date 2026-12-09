@@ -10,58 +10,81 @@ $userName = $_SESSION['nama'] ?? null;
 $katalogUrl = katalog_url();
 
 $logoutUrl = 'logout.php';
+
+// Menentukan tautan navigasi yang sedang aktif (hanya untuk tampilan).
+$skripAktif = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$aktifKatalog = in_array($skripAktif, ['index.php', 'detail_product.php'], true);
+$aktifKeranjang = in_array($skripAktif, ['cart.php', 'checkout.php'], true);
+$aktifPesanan = in_array($skripAktif, ['orders.php', 'order_detail.php'], true);
 ?>
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Warung Rasa — katalog masakan rumahan dan camilan usaha lokal. Pesan online dan diantar hangat ke meja Anda.">
     <title><?= e($pageTitle ?? 'Warung Rasa') ?> - Warung Rasa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="assets/css/style.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="user-site d-flex flex-column min-vh-100">
-<nav class="navbar navbar-expand-lg navbar-light user-navbar">
-    <div class="container">
-        <a class="navbar-brand" href="<?= e($katalogUrl) ?>">Warung Rasa</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navUtama"
-                aria-controls="navUtama" aria-expanded="false" aria-label="Buka navigasi">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navUtama">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="<?= e($katalogUrl) ?>">Katalog</a></li>
-                <li class="nav-item">
-                    <a class="nav-link" href="cart.php">
+<body class="site-body">
+<a class="skip-link" href="#konten">Lewati ke konten utama</a>
+
+<header class="site-header">
+    <div class="container site-header__inner">
+        <a class="site-brand" href="<?= e($katalogUrl) ?>">Warung <span>Rasa</span></a>
+
+        <!-- Navigasi CSS murni: checkbox tersembunyi mengendalikan panel menu. -->
+        <input class="nav-toggle__input visually-hidden" type="checkbox" id="nav-utama" aria-label="Buka menu navigasi">
+        <label class="nav-toggle" for="nav-utama" aria-hidden="true">
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+            <span class="nav-toggle__bar"></span>
+        </label>
+
+        <nav class="site-nav" aria-label="Navigasi utama">
+            <ul class="site-nav__list">
+                <li>
+                    <a class="site-nav__link<?= $aktifKatalog ? ' is-active' : '' ?>" href="<?= e($katalogUrl) ?>">Katalog</a>
+                </li>
+                <li>
+                    <a class="site-nav__link<?= $aktifKeranjang ? ' is-active' : '' ?>" href="cart.php">
                         Keranjang
-                        <span class="cart-count"><?= e($cartCount) ?></span>
+                        <span class="cart-badge"><?= e($cartCount) ?></span>
                     </a>
                 </li>
                 <?php if ($userId !== null): ?>
-                    <li class="nav-item"><a class="nav-link" href="orders.php">Pesanan Saya</a></li>
+                    <li>
+                        <a class="site-nav__link<?= $aktifPesanan ? ' is-active' : '' ?>" href="orders.php">Pesanan Saya</a>
+                    </li>
                 <?php endif; ?>
             </ul>
-            <ul class="navbar-nav">
+            <ul class="site-nav__list site-nav__list--user">
                 <?php if ($userId !== null): ?>
-                    <li class="nav-item">
-                        <span class="navbar-text me-2">
-                            <?= e(is_string($userName) && $userName !== '' ? $userName : 'Pengguna') ?>
+                    <li>
+                        <span class="site-nav__user">
+                            <span>Masuk sebagai</span>
+                            <strong><?= e(is_string($userName) && $userName !== '' ? $userName : 'Pengguna') ?></strong>
                         </span>
                     </li>
                     <?php if ($logoutUrl !== null): ?>
-                        <li class="nav-item"><a class="nav-link" href="<?= e($logoutUrl) ?>">Logout</a></li>
+                        <li><a class="btn btn--outline btn--sm" href="<?= e($logoutUrl) ?>">Keluar</a></li>
                     <?php endif; ?>
                 <?php else: ?>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(login_url()) ?>">Masuk</a></li>
+                    <li><a class="site-nav__link" href="<?= e(login_url()) ?>">Masuk</a></li>
                 <?php endif; ?>
             </ul>
-        </div>
+        </nav>
     </div>
-</nav>
-<main class="container py-4 flex-grow-1 user-main">
-    <?php if ($flash !== null): ?>
-        <div class="alert alert-<?= e($flash['type'] ?? 'info') ?> alert-dismissible fade show" role="alert">
-            <?= e($flash['message'] ?? '') ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
-        </div>
-    <?php endif; ?>
+</header>
+
+<main class="site-main" id="konten">
+    <div class="container">
+        <?php if ($flash !== null): ?>
+            <div class="alert alert--<?= e($flash['type'] ?? 'info') ?>" role="alert">
+                <?= e($flash['message'] ?? '') ?>
+            </div>
+        <?php endif; ?>

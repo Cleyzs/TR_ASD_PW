@@ -67,96 +67,93 @@ $pageTitle = 'Keranjang Belanja';
 $katalogUrl = katalog_url();
 require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Keranjang Belanja</h1>
+<div class="page-head">
+    <h1>Keranjang Belanja</h1>
     <?php if ($items !== []): ?>
         <form method="post" onsubmit="return confirm('Kosongkan seluruh keranjang?')">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="action" value="clear">
-            <button type="submit" class="btn btn-sm btn-outline-danger">Kosongkan</button>
+            <button type="submit" class="btn btn--sm btn--outline-danger">Kosongkan</button>
         </form>
     <?php endif; ?>
 </div>
 
 <?php if ($items === []): ?>
-    <div class="bg-white rounded shadow-sm p-5 text-center">
-        <p class="mb-3">Keranjang kamu masih kosong.</p>
-        <a class="btn btn-primary" href="<?= e($katalogUrl) ?>">Lihat Katalog</a>
+    <div class="empty-state">
+        <span class="empty-state__mark" aria-hidden="true"></span>
+        <h2>Keranjang masih kosong</h2>
+        <p>Belum ada hidangan yang dipilih. Mulai jelajahi katalog untuk menambahkan produk.</p>
+        <a class="btn btn--primary" href="<?= e($katalogUrl) ?>">Lihat Katalog</a>
     </div>
 <?php else: ?>
-    <div class="table-responsive bg-white rounded shadow-sm">
-        <table class="table align-middle mb-0">
-            <thead>
-            <tr>
-                <th>Produk</th>
-                <th class="text-end">Harga</th>
-                <th class="text-center" style="width: 190px;">Jumlah</th>
-                <th class="text-end">Subtotal</th>
-                <th class="text-center">Aksi</th>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($items as $item): ?>
-                <tr>
-                    <td>
-                        <div class="d-flex align-items-center gap-2">
-                            <?php if ($item['image_path'] !== null): ?>
-                                <img src="uploads/products/<?= e($item['image_path']) ?>"
-                                     alt="<?= e($item['name']) ?>" class="product-thumb rounded">
-                            <?php endif; ?>
-                            <div>
-                                <div class="fw-semibold"><?= e($item['name']) ?></div>
-                                <div class="text-muted small">Stok tersedia: <?= e($item['stock']) ?></div>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="text-end"><?= e(rupiah($item['price'])) ?></td>
-                    <td>
-                        <div class="d-flex align-items-center justify-content-center gap-2">
-                            <form method="post">
-                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
-                                <input type="hidden" name="qty" value="<?= e($item['qty'] - 1) ?>">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                        aria-label="Kurangi jumlah" <?= $item['qty'] <= 1 ? 'disabled' : '' ?>>&minus;</button>
-                            </form>
-                            <span class="fw-semibold"><?= e($item['qty']) ?></span>
-                            <form method="post">
-                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="action" value="update">
-                                <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
-                                <input type="hidden" name="qty" value="<?= e($item['qty'] + 1) ?>">
-                                <button class="btn btn-sm btn-outline-secondary" type="submit"
-                                        aria-label="Tambah jumlah" <?= $item['qty'] >= $item['stock'] ? 'disabled' : '' ?>>+</button>
-                            </form>
-                        </div>
-                    </td>
-                    <td class="text-end fw-semibold"><?= e(rupiah($item['subtotal'])) ?></td>
-                    <td class="text-center">
-                        <form method="post" onsubmit="return confirm('Hapus produk ini dari keranjang?')">
+    <div class="cart-list">
+        <?php foreach ($items as $item): ?>
+            <article class="cart-item">
+                <div class="cart-item__product">
+                    <?php if ($item['image_path'] !== null): ?>
+                        <img src="uploads/products/<?= e($item['image_path']) ?>"
+                             alt="<?= e($item['name']) ?>" class="product-thumb"
+                             onerror="this.remove();">
+                    <?php endif; ?>
+                    <div>
+                        <p class="cart-item__name"><?= e($item['name']) ?></p>
+                        <p class="cart-item__stock">Stok tersedia: <?= e($item['stock']) ?></p>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="cart-item__label">Harga</span>
+                    <p class="cart-item__price"><?= e(rupiah($item['price'])) ?></p>
+                </div>
+
+                <div>
+                    <span class="cart-item__label">Jumlah</span>
+                    <div class="qty-stepper">
+                        <form method="post">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                            <input type="hidden" name="action" value="remove">
+                            <input type="hidden" name="action" value="update">
                             <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                            <input type="hidden" name="qty" value="<?= e($item['qty'] - 1) ?>">
+                            <button class="qty-stepper__btn" type="submit"
+                                    aria-label="Kurangi jumlah" <?= $item['qty'] <= 1 ? 'disabled' : '' ?>>&minus;</button>
                         </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-            <tfoot>
-            <tr class="table-light">
-                <th colspan="3" class="text-end">Total</th>
-                <th class="text-end fs-5"><?= e(rupiah($total)) ?></th>
-                <th></th>
-            </tr>
-            </tfoot>
-        </table>
+                        <span class="qty-stepper__value"><?= e($item['qty']) ?></span>
+                        <form method="post">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="action" value="update">
+                            <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
+                            <input type="hidden" name="qty" value="<?= e($item['qty'] + 1) ?>">
+                            <button class="qty-stepper__btn" type="submit"
+                                    aria-label="Tambah jumlah" <?= $item['qty'] >= $item['stock'] ? 'disabled' : '' ?>>+</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="cart-item__subtotal">
+                    <span class="cart-item__label">Subtotal</span>
+                    <p><?= e(rupiah($item['subtotal'])) ?></p>
+                </div>
+
+                <form class="cart-item__remove" method="post"
+                      onsubmit="return confirm('Hapus produk ini dari keranjang?')">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
+                    <button type="submit" class="btn btn--sm btn--outline-danger">Hapus</button>
+                </form>
+            </article>
+        <?php endforeach; ?>
     </div>
 
-    <div class="d-flex justify-content-between mt-3">
-        <a class="btn btn-outline-secondary" href="<?= e($katalogUrl) ?>">Lanjut Belanja</a>
-        <a class="btn btn-primary btn-lg" href="checkout.php">Checkout</a>
+    <div class="cart-summary">
+        <div class="cart-summary__row">
+            <span>Total belanja</span>
+            <span class="cart-summary__total"><?= e(rupiah($total)) ?></span>
+        </div>
+        <div class="cart-actions">
+            <a class="btn btn--outline" href="<?= e($katalogUrl) ?>">Lanjut Belanja</a>
+            <a class="btn btn--primary btn--lg" href="checkout.php">Checkout</a>
+        </div>
     </div>
 <?php endif; ?>
 <?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

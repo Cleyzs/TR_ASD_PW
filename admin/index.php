@@ -25,50 +25,73 @@ $terbaru = db()->query(
 $pageTitle = 'Dashboard';
 require __DIR__ . '/header.php';
 ?>
-<h4 class="mb-3">Dashboard</h4>
-
-<div class="row g-3 mb-4">
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Jumlah produk</div><div class="fs-3"><?= e($jmlProduk) ?></div></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Jumlah pesanan</div><div class="fs-3"><?= e($jmlPesanan) ?></div></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Jumlah pengguna</div><div class="fs-3"><?= e($jmlUser) ?></div></div></div></div>
-    <div class="col-md-3"><div class="card"><div class="card-body">
-        <div class="text-muted">Pendapatan (pesanan selesai)</div><div class="fs-5"><?= e(rupiah($pendapatan)) ?></div></div></div></div>
+<div class="admin-page-head">
+    <div>
+        <p class="eyebrow">Panel pengelola</p>
+        <h1>Dashboard</h1>
+    </div>
+    <a class="btn btn--outline btn--sm" href="report.php">Lihat laporan</a>
 </div>
 
-<div class="mb-4">
+<div class="stat-grid">
+    <div class="stat-card">
+        <p class="stat-card__label">Jumlah produk</p>
+        <p class="stat-card__value"><?= e($jmlProduk) ?></p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Jumlah pesanan</p>
+        <p class="stat-card__value"><?= e($jmlPesanan) ?></p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Jumlah pengguna</p>
+        <p class="stat-card__value"><?= e($jmlUser) ?></p>
+    </div>
+    <div class="stat-card">
+        <p class="stat-card__label">Pendapatan selesai</p>
+        <p class="stat-card__value"><?= e(rupiah($pendapatan)) ?></p>
+    </div>
+</div>
+
+<div class="filter-bar">
     <?php foreach ($perStatus as $s => $jml): ?>
-        <a href="orders.php?status=<?= e($s) ?>" class="text-decoration-none me-3">
-            <?= pesanan_status_badge($s) ?> <?= e($jml) ?> pesanan
+        <a class="filter-chip" href="orders.php?status=<?= e($s) ?>">
+            <?= pesanan_status_badge($s) ?>
+            <span class="u-small"><?= e($jml) ?> pesanan</span>
         </a>
     <?php endforeach; ?>
 </div>
 
-<div class="card">
-    <div class="card-header d-flex justify-content-between">
-        <span>Pesanan terbaru</span>
-        <span><a href="report.php">Laporan penjualan</a> &middot; <a href="orders.php">Lihat semua</a></span>
+<section class="panel">
+    <div class="panel__head">
+        <h2 class="panel__title">Pesanan terbaru</h2>
+        <a class="link-arrow" href="orders.php">Lihat semua</a>
     </div>
-    <div class="table-responsive">
-    <table class="table mb-0">
-        <thead><tr><th>Kode</th><th>Pelanggan</th><th>Tanggal</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody>
-        <?php if ($terbaru === []): ?>
-            <tr><td colspan="5" class="text-center text-muted">Belum ada pesanan.</td></tr>
-        <?php endif; ?>
-        <?php foreach ($terbaru as $p): ?>
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
             <tr>
-                <td><a href="order_detail.php?id=<?= e($p['id']) ?>"><?= e($p['kode_pesanan']) ?></a></td>
-                <td><?= e($p['nama']) ?></td>
-                <td><?= e(date('d/m/Y H:i', strtotime((string)$p['created_at']))) ?></td>
-                <td><?= e(rupiah($p['total_harga'])) ?></td>
-                <td><?= pesanan_status_badge((string)$p['status']) ?></td>
+                <th>Kode</th>
+                <th>Pelanggan</th>
+                <th>Tanggal</th>
+                <th class="u-end">Total</th>
+                <th>Status</th>
             </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+            <?php if ($terbaru === []): ?>
+                <tr><td colspan="5" class="table__empty">Belum ada pesanan.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($terbaru as $p): ?>
+                <tr>
+                    <td><a href="order_detail.php?id=<?= e($p['id']) ?>"><?= e($p['kode_pesanan']) ?></a></td>
+                    <td><?= e($p['nama']) ?></td>
+                    <td class="u-nowrap"><?= e(date('d/m/Y H:i', strtotime((string)$p['created_at']))) ?></td>
+                    <td class="u-end u-nowrap"><?= e(rupiah($p['total_harga'])) ?></td>
+                    <td><?= pesanan_status_badge((string)$p['status']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
     </div>
-</div>
+</section>
 <?php require __DIR__ . '/footer.php'; ?>

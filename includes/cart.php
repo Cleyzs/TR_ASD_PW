@@ -200,7 +200,7 @@ function cart_count(): int
 function cart_add_form(
     int $productId,
     int $stock,
-    string $buttonClass = 'btn btn-primary',
+    string $buttonClass = 'btn btn--primary',
     string $actionUrl = 'cart.php',
     string $label = 'Tambah ke Keranjang'
 ): string {
@@ -210,7 +210,7 @@ function cart_add_form(
         return '<button type="button" class="' . e($buttonClass) . '" disabled>Stok Habis</button>';
     }
 
-    return '<form method="post" action="' . e($actionUrl) . '" class="d-inline">'
+    return '<form method="post" action="' . e($actionUrl) . '" class="cart-add-form">'
         . '<input type="hidden" name="csrf_token" value="' . $token . '">'
         . '<input type="hidden" name="action" value="add">'
         . '<input type="hidden" name="product_id" value="' . e($productId) . '">'

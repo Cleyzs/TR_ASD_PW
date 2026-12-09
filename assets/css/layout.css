@@ -1,0 +1,815 @@
+/* ==========================================================================
+   layout.css — Kerangka halaman: header, navigasi, footer, grid, shell admin
+   --------------------------------------------------------------------------
+   Fokus file ini adalah PENEMPATAN (posisi & susunan), bukan detail visual
+   komponen. Detail tombol/kartu/input ada di components.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. KERANGKA DASAR HALAMAN
+   -------------------------------------------------------------------------- */
+
+.site-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.site-main {
+    flex: 1 0 auto;
+    width: 100%;
+    padding-block: var(--s-5) var(--s-8);
+}
+
+/* --------------------------------------------------------------------------
+   2. HEADER & NAVIGASI UTAMA
+   -------------------------------------------------------------------------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: rgba(251, 246, 236, 0.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+}
+
+/* Garis tenun tipis di bawah header sebagai sentuhan identitas. */
+.site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 3px;
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(46, 31, 22, 0.16) 0 1px,
+        transparent 1px 7px
+    );
+    pointer-events: none;
+}
+
+.site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: var(--header-h);
+}
+
+.site-brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    gap: 0.28em;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.site-brand span {
+    color: var(--primary);
+}
+
+.site-brand:hover {
+    color: var(--text);
+}
+
+/* --- Tombol hamburger (CSS murni, tanpa JavaScript) ---------------------- */
+
+.nav-toggle {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: var(--tap);
+    height: var(--tap);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    transition: border-color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.nav-toggle:hover {
+    border-color: var(--text);
+    background: var(--surface-2);
+}
+
+.nav-toggle__bar {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--text);
+    transition: transform var(--dur-2) var(--ease), opacity var(--dur-1) var(--ease);
+}
+
+/* Saat checkbox tersembunyi dicentang, ikon berubah menjadi tanda silang. */
+.nav-toggle__input:checked ~ .nav-toggle .nav-toggle__bar:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle__input:checked ~ .nav-toggle .nav-toggle__bar:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle__input:checked ~ .nav-toggle .nav-toggle__bar:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+.nav-toggle__input:focus-visible ~ .nav-toggle {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 3px;
+}
+
+/* --- Panel navigasi ------------------------------------------------------ */
+
+.site-nav {
+    display: none;
+    order: 3;
+    width: 100%;
+    padding-bottom: var(--s-3);
+}
+
+/* Mobile: panel muncul saat checkbox dicentang. */
+.nav-toggle__input:checked ~ .site-nav {
+    display: block;
+}
+
+.site-nav__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+}
+
+.site-nav__list--user {
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--border);
+}
+
+.site-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: var(--tap);
+    padding-inline: var(--s-2);
+    border-radius: var(--r-sm);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.site-nav__link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+/* Menu aktif memakai pil lembut, sama seperti navigasi admin. */
+.site-nav__link.is-active {
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+
+/* Teks "Masuk sebagai ..." disejajarkan tengah dengan tautan navigasi
+   lain (bukan baseline) agar tidak terlihat naik-turun. */
+.site-nav__user {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: var(--tap);
+    padding-inline: var(--s-2);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.site-nav__user strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+/* Angka keranjang di navigasi. */
+.cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding-inline: 0.35rem;
+    border-radius: var(--r-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Header admin sekarang berlatar terang, jadi cincin fokus memakai warna
+   yang sama dengan header toko agar konsisten. */
+.admin-header :where(a, button, summary):focus-visible {
+    outline-color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. FOOTER
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--s-6);
+    background: var(--surface-inverse);
+    color: var(--text-inverse);
+}
+
+/* Pita motif kawung di tepi atas footer. */
+.site-footer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5rem;
+    background-color: var(--accent);
+    opacity: 0.16;
+    -webkit-mask-image: var(--motif-kawung);
+    mask-image: var(--motif-kawung);
+    -webkit-mask-size: 72px 72px;
+    mask-size: 72px 72px;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+    pointer-events: none;
+}
+
+/* Gradasi agar motif memudar ke warna footer. */
+.site-footer::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5rem;
+    background: linear-gradient(var(--surface-inverse) 8%, transparent);
+    pointer-events: none;
+}
+
+.site-footer__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.site-footer__brand {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    letter-spacing: -0.02em;
+    color: var(--text-inverse);
+}
+
+.site-footer__tagline {
+    margin-top: var(--s-1);
+    max-width: 28rem;
+    color: rgba(251, 243, 227, 0.72);
+    font-size: var(--fs-sm);
+}
+
+.site-footer__meta {
+    color: rgba(251, 243, 227, 0.58);
+    font-size: var(--fs-xs);
+}
+
+/* --------------------------------------------------------------------------
+   4. HERO / BANNER KATALOG
+   -------------------------------------------------------------------------- */
+
+.catalog-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: var(--s-6);
+    padding-block: var(--s-5) var(--s-7);
+}
+
+.catalog-hero-copy {
+    max-width: 36rem;
+}
+
+.catalog-hero h1 {
+    max-width: 22ch;
+    font-size: var(--fs-hero);
+    font-weight: 400;
+    line-height: var(--lh-tight);
+    letter-spacing: -0.04em;
+}
+
+/* Aksen seperti stabilo kunyit di bawah kata kunci judul. */
+.catalog-hero h1 span {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: rgba(217, 154, 30, 0.55);
+    text-decoration-thickness: 0.16em;
+    text-underline-offset: 0.1em;
+    text-decoration-skip-ink: none;
+}
+
+.hero-description {
+    max-width: 30rem;
+    margin-block: var(--s-4) var(--s-5);
+    color: var(--text-muted);
+    font-size: var(--fs-md);
+}
+
+.catalog-hero-image {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-md);
+}
+
+.catalog-hero-image > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Bingkai ganda tipis di dalam gambar, seperti tepi nampan bambu. */
+.catalog-hero-image::before {
+    content: "";
+    position: absolute;
+    inset: var(--s-3);
+    z-index: 2;
+    border: 1px solid rgba(251, 246, 236, 0.55);
+    border-radius: var(--r-sm);
+    pointer-events: none;
+}
+
+.hero-image-caption {
+    position: absolute;
+    right: var(--s-3);
+    bottom: var(--s-3);
+    z-index: 3;
+    padding: var(--s-2) var(--s-3);
+    border-radius: var(--r-pill);
+    background: rgba(251, 246, 236, 0.94);
+    color: var(--text);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+/* Ilustrasi SVG (siluet makanan) saat produk unggulan belum punya gambar.
+   Warna diambil dari token agar tetap satu palet dengan tema. */
+.hero-art {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: clamp(1rem, 5%, 2.5rem);
+    background: linear-gradient(150deg, var(--surface-2) 0 58%, var(--c-cream-200) 58% 100%);
+    color: var(--c-cocoa-900);
+}
+
+.hero-art__drawing {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-art__shadow {
+    fill: rgba(46, 31, 22, 0.08);
+}
+
+.hero-art__steam {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 7;
+    opacity: 0.22;
+}
+
+.hero-art__sticks,
+.hero-art__bowl {
+    fill: currentColor;
+}
+
+.hero-art__rice {
+    fill: var(--c-cocoa-700);
+}
+
+.hero-art__rim,
+.hero-art__egg {
+    fill: var(--surface);
+}
+
+.hero-art__yolk {
+    fill: var(--accent);
+}
+
+.hero-art__herb {
+    fill: var(--secondary);
+}
+
+.hero-art__chili {
+    fill: var(--primary);
+}
+
+.hero-art__chili-stem {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-linecap: round;
+    stroke-width: 4;
+}
+
+/* --------------------------------------------------------------------------
+   5. JUDUL SECTION & GRID KATALOG
+   -------------------------------------------------------------------------- */
+
+.catalog-section {
+    scroll-margin-top: calc(var(--header-h) + var(--s-5));
+}
+
+.section-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin-bottom: var(--s-5);
+}
+
+.section-heading h2 {
+    margin: 0;
+}
+
+.catalog-result-count {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1rem, 2.6vw, 1.6rem);
+}
+
+/* --------------------------------------------------------------------------
+   6. JUDUL HALAMAN (keranjang, pesanan, checkout)
+   -------------------------------------------------------------------------- */
+
+.page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+    padding-bottom: var(--s-4);
+    border-bottom: 1px solid var(--border);
+}
+
+.page-head h1 {
+    margin: 0;
+    font-size: var(--fs-2xl);
+}
+
+/* --------------------------------------------------------------------------
+   7. HALAMAN DETAIL PRODUK
+   -------------------------------------------------------------------------- */
+
+.detail-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-4);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+.product-detail {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--s-6);
+}
+
+.product-detail-image {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+}
+
+.product-detail-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-detail-content {
+    padding-block: var(--s-2);
+}
+
+.product-detail-content h1 {
+    margin-bottom: var(--s-2);
+    font-size: var(--fs-3xl);
+    line-height: var(--lh-tight);
+}
+
+/* --------------------------------------------------------------------------
+   8. CHECKOUT & DETAIL PESANAN
+   -------------------------------------------------------------------------- */
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--s-5);
+}
+
+.meta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-4);
+}
+
+.detail-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--s-5);
+}
+
+/* Grid/flex item wajib boleh menyusut agar tabel lebar digeser di dalam
+   .table-wrap, bukan memaksa seluruh halaman melebar. */
+.detail-layout > *,
+.checkout-layout > *,
+.stack > *,
+.meta-grid > *,
+.panel {
+    min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   9. HALAMAN AUTENTIKASI (login & register)
+   -------------------------------------------------------------------------- */
+
+.auth-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--s-7) var(--gutter);
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Latar kawung samar, hanya di halaman auth. */
+.auth-body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--primary);
+    opacity: 0.055;
+    -webkit-mask-image: var(--motif-kawung);
+    mask-image: var(--motif-kawung);
+    -webkit-mask-size: 72px 72px;
+    mask-size: 72px 72px;
+    pointer-events: none;
+}
+
+.auth {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 26rem;
+}
+
+.auth__brand {
+    display: block;
+    margin-bottom: var(--s-5);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.auth__brand span {
+    color: var(--primary);
+}
+
+.auth__card {
+    padding: var(--s-6);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.auth__title {
+    margin-bottom: var(--s-1);
+    font-size: var(--fs-xl);
+}
+
+.auth__lead {
+    margin-bottom: var(--s-5);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+}
+
+.auth__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+}
+
+.auth__switch {
+    margin-top: var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+}
+
+.auth__footnote {
+    margin-top: var(--s-5);
+    text-align: center;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   10. SHELL PANEL ADMIN
+   -------------------------------------------------------------------------- */
+
+.admin-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+}
+
+/* Header admin memakai bahasa visual yang sama dengan header toko:
+   krem hangat, garis tenun, dan navigasi berbentuk pil. */
+.admin-header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: rgba(251, 246, 236, 0.94);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+}
+
+.admin-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px 0;
+    height: 3px;
+    background-image: repeating-linear-gradient(
+        135deg,
+        rgba(46, 31, 22, 0.16) 0 1px,
+        transparent 1px 7px
+    );
+    pointer-events: none;
+}
+
+.admin-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    min-height: var(--header-h);
+    padding-block: var(--s-2);
+}
+
+.admin-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    min-height: var(--tap);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-brand span {
+    color: var(--primary);
+}
+
+.admin-brand__tag {
+    margin-left: 0.2rem;
+    padding: 0.12rem 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-pill);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.admin-brand:hover {
+    color: var(--text);
+}
+
+.admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    order: 3;
+    width: 100%;
+}
+
+.admin-nav__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: var(--s-1) var(--s-3);
+    border-radius: var(--r-sm);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--dur-1) var(--ease), background-color var(--dur-1) var(--ease);
+}
+
+.admin-nav__link:hover {
+    color: var(--text);
+    background: var(--surface-2);
+}
+
+.admin-nav__link.is-active {
+    color: var(--primary);
+    background: var(--primary-soft);
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-left: auto;
+}
+
+.admin-user__name {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.admin-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding: var(--s-5) var(--gutter) var(--s-8);
+}
+
+.admin-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin-bottom: var(--s-5);
+}
+
+.admin-page-head h1 {
+    margin: 0;
+    font-size: var(--fs-xl);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--s-3);
+    margin-bottom: var(--s-5);
+}

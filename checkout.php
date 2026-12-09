@@ -187,59 +187,78 @@ $total = cart_total($items);
 $pageTitle = 'Checkout';
 require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
-<h1 class="h3 mb-3">Checkout</h1>
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Langkah terakhir</p>
+        <h1>Checkout</h1>
+    </div>
+    <a class="link-arrow" href="cart.php">Kembali ke keranjang</a>
+</div>
+
 <?php foreach ($errors as $error): ?>
-    <div class="alert alert-danger"><?= e($error) ?></div>
+    <div class="alert alert--danger" role="alert"><?= e($error) ?></div>
 <?php endforeach; ?>
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <form method="post" class="bg-white p-4 rounded shadow-sm">
+<div class="checkout-layout">
+    <form method="post" class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Data Pengiriman</h2>
+        </div>
+        <div class="panel__body">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <h2 class="h5 mb-3">Data Pengiriman</h2>
-            <div class="mb-3">
-                <label class="form-label" for="nama_penerima">Nama penerima</label>
-                <input class="form-control" id="nama_penerima" name="nama_penerima" maxlength="100"
-                       required value="<?= e($form['nama_penerima']) ?>">
+
+            <div class="form-stack">
+                <div class="field">
+                    <label class="field__label" for="nama_penerima">Nama penerima</label>
+                    <input class="input" id="nama_penerima" name="nama_penerima" maxlength="100"
+                           required value="<?= e($form['nama_penerima']) ?>">
+                </div>
+                <div class="field">
+                    <label class="field__label" for="telepon">Nomor telepon</label>
+                    <input class="input" id="telepon" name="telepon" maxlength="20"
+                           required value="<?= e($form['telepon']) ?>" placeholder="08xxxxxxxxxx">
+                    <span class="field__hint">Contoh: 0812 3456 7890</span>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="alamat">Alamat pengiriman</label>
+                    <textarea class="textarea" id="alamat" name="alamat" rows="3" maxlength="255"
+                              required><?= e($form['alamat']) ?></textarea>
+                </div>
+                <div class="field">
+                    <label class="field__label" for="catatan">Catatan (opsional)</label>
+                    <textarea class="textarea" id="catatan" name="catatan" rows="2"
+                              maxlength="500"><?= e($form['catatan']) ?></textarea>
+                </div>
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="telepon">Nomor telepon</label>
-                <input class="form-control" id="telepon" name="telepon" maxlength="20"
-                       required value="<?= e($form['telepon']) ?>" placeholder="08xxxxxxxxxx">
+
+            <div class="cart-actions section-block">
+                <button class="btn btn--primary btn--lg" type="submit">Buat Pesanan</button>
+                <a class="btn btn--outline" href="cart.php">Kembali ke Keranjang</a>
             </div>
-            <div class="mb-3">
-                <label class="form-label" for="alamat">Alamat pengiriman</label>
-                <textarea class="form-control" id="alamat" name="alamat" rows="3" maxlength="255"
-                          required><?= e($form['alamat']) ?></textarea>
-            </div>
-            <div class="mb-3">
-                <label class="form-label" for="catatan">Catatan (opsional)</label>
-                <textarea class="form-control" id="catatan" name="catatan" rows="2"
-                          maxlength="500"><?= e($form['catatan']) ?></textarea>
-            </div>
-            <button class="btn btn-primary" type="submit">Buat Pesanan</button>
-            <a class="btn btn-outline-secondary" href="cart.php">Kembali ke Keranjang</a>
-        </form>
-    </div>
-    <div class="col-lg-5">
-        <div class="bg-white p-4 rounded shadow-sm">
-            <h2 class="h5 mb-3">Ringkasan Pesanan</h2>
-            <ul class="list-group list-group-flush mb-3">
+        </div>
+    </form>
+
+    <aside class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Ringkasan Pesanan</h2>
+        </div>
+        <div class="panel__body">
+            <ul class="summary-list">
                 <?php foreach ($items as $item): ?>
-                    <li class="list-group-item px-0 d-flex justify-content-between">
+                    <li class="summary-list__item">
                         <span>
                             <?= e($item['name']) ?>
-                            <span class="text-muted">x<?= e($item['qty']) ?></span>
+                            <span class="summary-list__qty">x<?= e($item['qty']) ?></span>
                         </span>
                         <span><?= e(rupiah($item['subtotal'])) ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
-            <div class="d-flex justify-content-between fs-5 fw-semibold">
+            <div class="summary-list__total">
                 <span>Total</span>
-                <span><?= e(rupiah($total)) ?></span>
+                <strong><?= e(rupiah($total)) ?></strong>
             </div>
         </div>
-    </div>
+    </aside>
 </div>
 <?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

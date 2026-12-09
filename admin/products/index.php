@@ -116,110 +116,128 @@ $categories = db()->query(
 $pageTitle = 'Kelola Produk';
 require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'header.php';
 ?>
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Kelola Produk</h1>
-    <a class="btn btn-primary" href="form.php">Tambah Produk</a>
-</div>
-<div class="table-responsive bg-white rounded shadow-sm">
-    <table class="table table-striped align-middle mb-0">
-        <thead>
-        <tr>
-            <th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th>
-        </tr>
-        </thead>
-        <tbody>
-        <?php if ($products === []): ?>
-            <tr><td colspan="5" class="text-center py-4">Belum ada produk.</td></tr>
-        <?php endif; ?>
-        <?php foreach ($products as $product): ?>
-            <tr>
-                <td><?= e($product['name']) ?></td>
-                <td><?= e($product['category_name']) ?></td>
-                <td>Rp <?= e(number_format((float) $product['price'], 0, ',', '.')) ?></td>
-                <td><?= e($product['stock']) ?></td>
-                <td class="text-nowrap">
-                    <a class="btn btn-sm btn-outline-primary" href="form.php?id=<?= e($product['id']) ?>">Edit</a>
-                    <form method="post" class="d-inline" onsubmit="return confirm('Hapus produk ini?')">
-                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                        <input type="hidden" name="id" value="<?= e($product['id']) ?>">
-                        <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
-                    </form>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        </tbody>
-    </table>
+<div class="admin-page-head">
+    <div>
+        <p class="eyebrow">Etalase warung</p>
+        <h1>Kelola Produk</h1>
+    </div>
+    <a class="btn btn--primary" href="form.php">Tambah Produk</a>
 </div>
 
-<section id="kategori" class="card mt-4">
-    <div class="card-header">Kategori produk</div>
-    <div class="card-body">
-        <form method="post" class="row g-2 mb-4">
+<section class="panel">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+            <tr>
+                <th>Nama</th>
+                <th>Kategori</th>
+                <th class="u-end">Harga</th>
+                <th class="u-center">Stok</th>
+                <th>Aksi</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if ($products === []): ?>
+                <tr><td colspan="5" class="table__empty">Belum ada produk.</td></tr>
+            <?php endif; ?>
+            <?php foreach ($products as $product): ?>
+                <tr>
+                    <td class="u-strong"><?= e($product['name']) ?></td>
+                    <td><?= e($product['category_name']) ?></td>
+                    <td class="u-end u-nowrap">Rp <?= e(number_format((float) $product['price'], 0, ',', '.')) ?></td>
+                    <td class="u-center"><?= e($product['stock']) ?></td>
+                    <td class="u-nowrap">
+                        <a class="btn btn--sm btn--outline" href="form.php?id=<?= e($product['id']) ?>">Edit</a>
+                        <form method="post" class="inline-form" onsubmit="return confirm('Hapus produk ini?')">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="id" value="<?= e($product['id']) ?>">
+                            <button class="btn btn--sm btn--outline-danger" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section id="kategori" class="panel section-block">
+    <div class="panel__head">
+        <h2 class="panel__title">Kategori produk</h2>
+        <span class="u-small u-muted"><?= e(count($categories)) ?> kategori</span>
+    </div>
+    <div class="panel__body">
+        <form method="post" class="admin-form admin-form--inline">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <input type="hidden" name="category_action" value="add">
-            <div class="col-md-4">
-                <input class="form-control" name="name" maxlength="100" placeholder="Nama kategori" required>
+            <div class="field">
+                <label class="field__label" for="kategori-nama">Nama kategori</label>
+                <input class="input" id="kategori-nama" name="name" maxlength="100"
+                       placeholder="Nama kategori" required>
             </div>
-            <div class="col-md-6">
-                <input class="form-control" name="description" maxlength="500" placeholder="Deskripsi (opsional)">
+            <div class="field">
+                <label class="field__label" for="kategori-deskripsi">Deskripsi (opsional)</label>
+                <input class="input" id="kategori-deskripsi" name="description" maxlength="500"
+                       placeholder="Deskripsi singkat">
             </div>
-            <div class="col-md-2">
-                <button class="btn btn-primary w-100" type="submit">Tambah</button>
-            </div>
+            <button class="btn btn--primary" type="submit">Tambah</button>
         </form>
 
-        <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
-                <thead>
-                <tr><th>Nama</th><th>Deskripsi</th><th class="text-center">Produk</th><th>Aksi</th></tr>
-                </thead>
-                <tbody>
-                <?php if ($categories === []): ?>
-                    <tr><td colspan="4" class="text-center text-muted">Belum ada kategori.</td></tr>
-                <?php endif; ?>
+        <?php if ($categories === []): ?>
+            <p class="u-muted section-block">Belum ada kategori.</p>
+        <?php else: ?>
+            <div class="category-admin-list section-block">
                 <?php foreach ($categories as $category): ?>
-                    <tr>
-                        <td><?= e($category['name']) ?></td>
-                        <td><?= e($category['description']) ?></td>
-                        <td class="text-center"><?= e($category['product_count']) ?></td>
-                        <td class="text-nowrap">
-                            <button class="btn btn-sm btn-outline-primary" type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#edit-kategori-<?= e($category['id']) ?>">
-                                Edit
-                            </button>
-                            <form method="post" class="d-inline" onsubmit="return confirm('Hapus kategori ini?')">
+                    <article class="category-admin-item">
+                        <div class="category-admin-item__head">
+                            <div>
+                                <p class="category-admin-item__name"><?= e($category['name']) ?></p>
+                                <p class="category-admin-item__desc">
+                                    <?= $category['description'] === '' ? 'Tanpa deskripsi.' : e($category['description']) ?>
+                                </p>
+                            </div>
+                            <span class="badge badge--neutral"><?= e($category['product_count']) ?> produk</span>
+                        </div>
+
+                        <div class="category-admin-item__actions">
+                            <details class="disclosure">
+                                <summary>Edit</summary>
+                                <div class="disclosure__panel">
+                                    <form method="post" class="admin-form">
+                                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                        <input type="hidden" name="category_action" value="edit">
+                                        <input type="hidden" name="id" value="<?= e($category['id']) ?>">
+                                        <div class="field">
+                                            <label class="field__label" for="edit-nama-<?= e($category['id']) ?>">Nama kategori</label>
+                                            <input class="input" id="edit-nama-<?= e($category['id']) ?>" name="name"
+                                                   maxlength="100" value="<?= e($category['name']) ?>" required>
+                                        </div>
+                                        <div class="field">
+                                            <label class="field__label" for="edit-desc-<?= e($category['id']) ?>">Deskripsi</label>
+                                            <input class="input" id="edit-desc-<?= e($category['id']) ?>" name="description"
+                                                   maxlength="500" value="<?= e($category['description']) ?>">
+                                        </div>
+                                        <div class="admin-form__actions">
+                                            <button class="btn btn--primary btn--sm" type="submit">Simpan</button>
+                                            <button class="btn btn--sm btn--outline-danger" type="submit"
+                                                    form="hapus-kategori-<?= e($category['id']) ?>"
+                                                    onclick="return confirm('Hapus kategori ini?')">Hapus</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </details>
+
+                            <!-- Form terpisah agar tombol Hapus di dalam panel edit tetap valid. -->
+                            <form method="post" id="hapus-kategori-<?= e($category['id']) ?>">
                                 <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                                 <input type="hidden" name="category_action" value="delete">
                                 <input type="hidden" name="id" value="<?= e($category['id']) ?>">
-                                <button class="btn btn-sm btn-outline-danger" type="submit">Hapus</button>
                             </form>
-                        </td>
-                    </tr>
-                    <tr class="collapse" id="edit-kategori-<?= e($category['id']) ?>">
-                        <td colspan="4">
-                            <form method="post" class="row g-2">
-                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                                <input type="hidden" name="category_action" value="edit">
-                                <input type="hidden" name="id" value="<?= e($category['id']) ?>">
-                                <div class="col-md-4">
-                                    <input class="form-control form-control-sm" name="name" maxlength="100"
-                                           value="<?= e($category['name']) ?>" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <input class="form-control form-control-sm" name="description" maxlength="500"
-                                           value="<?= e($category['description']) ?>">
-                                </div>
-                                <div class="col-md-2">
-                                    <button class="btn btn-sm btn-primary w-100" type="submit">Simpan</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
+                        </div>
+                    </article>
                 <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'footer.php'; ?>

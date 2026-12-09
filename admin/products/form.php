@@ -140,62 +140,83 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = $isEdit ? 'Edit Produk' : 'Tambah Produk';
 require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'header.php';
 ?>
-<h1 class="h3 mb-3"><?= e($pageTitle) ?></h1>
+<div class="admin-page-head">
+    <div>
+        <p class="eyebrow">Form produk</p>
+        <h1><?= e($pageTitle) ?></h1>
+    </div>
+    <a class="btn btn--outline btn--sm" href="index.php">Kembali</a>
+</div>
+
 <?php foreach ($errors as $error): ?>
-    <div class="alert alert-danger"><?= e($error) ?></div>
+    <div class="alert alert--danger" role="alert"><?= e($error) ?></div>
 <?php endforeach; ?>
 <?php if ($categories === []): ?>
-    <div class="alert alert-warning">
+    <div class="alert alert--warning" role="alert">
         Tambahkan kategori terlebih dahulu sebelum membuat produk.
         <a href="index.php#kategori">Kelola kategori</a>
     </div>
 <?php endif; ?>
-<form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm">
-    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-    <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
-    <div class="mb-3">
-        <label class="form-label" for="name">Nama produk</label>
-        <input class="form-control" id="name" name="name" maxlength="150" required value="<?= e($product['name']) ?>">
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="category_id">Kategori</label>
-        <select class="form-select" id="category_id" name="category_id" required>
-            <option value="">Pilih kategori</option>
-            <?php foreach ($categories as $category): ?>
-                <option value="<?= e($category['id']) ?>"
-                    <?= (string) $product['category_id'] === (string) $category['id'] ? 'selected' : '' ?>>
-                    <?= e($category['name']) ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="description">Deskripsi</label>
-        <textarea class="form-control" id="description" name="description" rows="4"><?= e($product['description']) ?></textarea>
-    </div>
-    <div class="row">
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="price">Harga (Rp)</label>
-            <input class="form-control" id="price" name="price" type="number" min="0" step="0.01"
-                   required value="<?= e($product['price']) ?>">
-        </div>
-        <div class="col-md-6 mb-3">
-            <label class="form-label" for="stock">Stok</label>
-            <input class="form-control" id="stock" name="stock" type="number" min="0" step="1"
-                   required value="<?= e($product['stock']) ?>">
-        </div>
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="image">Gambar (JPG, PNG, WebP; maks. 2 MB)</label>
-        <input class="form-control" id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp">
-        <?php if ($isEdit && $product['image_path'] !== null): ?>
-            <div class="form-check mt-2">
-                <input class="form-check-input" id="remove_image" name="remove_image" type="checkbox" value="1">
-                <label class="form-check-label" for="remove_image">Hapus gambar saat ini jika tidak mengganti gambar</label>
+
+<form method="post" enctype="multipart/form-data" class="panel">
+    <div class="panel__body">
+        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+        <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+
+        <div class="admin-form">
+            <div class="field">
+                <label class="field__label" for="name">Nama produk</label>
+                <input class="input" id="name" name="name" maxlength="150" required
+                       value="<?= e($product['name']) ?>">
             </div>
-        <?php endif; ?>
+
+            <div class="field">
+                <label class="field__label" for="category_id">Kategori</label>
+                <select class="select" id="category_id" name="category_id" required>
+                    <option value="">Pilih kategori</option>
+                    <?php foreach ($categories as $category): ?>
+                        <option value="<?= e($category['id']) ?>"
+                            <?= (string) $product['category_id'] === (string) $category['id'] ? 'selected' : '' ?>>
+                            <?= e($category['name']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="description">Deskripsi</label>
+                <textarea class="textarea" id="description" name="description" rows="4"><?= e($product['description']) ?></textarea>
+            </div>
+
+            <div class="admin-form__row">
+                <div class="field">
+                    <label class="field__label" for="price">Harga (Rp)</label>
+                    <input class="input" id="price" name="price" type="number" min="0" step="0.01"
+                           required value="<?= e($product['price']) ?>">
+                </div>
+                <div class="field">
+                    <label class="field__label" for="stock">Stok</label>
+                    <input class="input" id="stock" name="stock" type="number" min="0" step="1"
+                           required value="<?= e($product['stock']) ?>">
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="field__label" for="image">Gambar (JPG, PNG, WebP; maks. 2 MB)</label>
+                <input class="input input--file" id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp">
+                <?php if ($isEdit && $product['image_path'] !== null): ?>
+                    <label class="checkbox">
+                        <input class="checkbox__input" id="remove_image" name="remove_image" type="checkbox" value="1">
+                        <span>Hapus gambar saat ini jika tidak mengganti gambar</span>
+                    </label>
+                <?php endif; ?>
+            </div>
+
+            <div class="admin-form__actions">
+                <button class="btn btn--primary" type="submit" <?= $categories === [] ? 'disabled' : '' ?>>Simpan</button>
+                <a class="btn btn--outline" href="index.php">Batal</a>
+            </div>
+        </div>
     </div>
-    <button class="btn btn-primary" type="submit" <?= $categories === [] ? 'disabled' : '' ?>>Simpan</button>
-    <a class="btn btn-outline-secondary" href="index.php">Batal</a>
 </form>
 <?php require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'footer.php'; ?>

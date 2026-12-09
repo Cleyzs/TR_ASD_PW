@@ -62,32 +62,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Daftar akun Warung Rasa untuk memesan masakan rumahan dan camilan usaha lokal.">
     <title>Daftar - Warung Rasa</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="assets/css/style.css">
 </head>
-<body class="bg-light">
-<div class="container" style="max-width:420px">
-    <div class="card shadow-sm mt-5"><div class="card-body p-4">
-        <h4 class="mb-3">Daftar akun</h4>
+<body class="auth-body">
+<main class="auth">
+    <a class="auth__brand" href="index.php">Warung <span>Rasa</span></a>
+
+    <div class="auth__card">
+        <h1 class="auth__title">Daftar akun</h1>
+        <p class="auth__lead">Buat akun untuk memesan masakan rumahan favorit Anda.</p>
+
         <?php if ($errors): ?>
-            <div class="alert alert-danger"><ul class="mb-0">
-                <?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?>
-            </ul></div>
+            <div class="alert alert--danger" role="alert">
+                <p class="alert__title">Pendaftaran belum berhasil</p>
+                <ul>
+                    <?php foreach ($errors as $er): ?><li><?= e($er) ?></li><?php endforeach; ?>
+                </ul>
+            </div>
         <?php endif; ?>
-        <form method="post">
+
+        <form class="auth__form" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <div class="mb-3"><label class="form-label">Username</label>
-                <input name="username" class="form-control" maxlength="30" value="<?= e($username) ?>" required></div>
-            <div class="mb-3"><label class="form-label">Nama</label>
-                <input name="nama" class="form-control" value="<?= e($nama) ?>" required></div>
-            <div class="mb-3"><label class="form-label">Password</label>
-                <input type="password" name="password" class="form-control" required></div>
-            <div class="mb-3"><label class="form-label">Ulangi password</label>
-                <input type="password" name="konfirmasi" class="form-control" required></div>
-            <button class="btn btn-primary w-100">Daftar</button>
+            <div class="field">
+                <label class="field__label" for="username">Username</label>
+                <input class="input" id="username" name="username" maxlength="30"
+                       autocomplete="username" value="<?= e($username) ?>" required>
+            </div>
+            <div class="field">
+                <label class="field__label" for="nama">Nama</label>
+                <input class="input" id="nama" name="nama"
+                       autocomplete="name" value="<?= e($nama) ?>" required>
+            </div>
+            <div class="field">
+                <label class="field__label" for="password">Password</label>
+                <input class="input" type="password" id="password" name="password"
+                       autocomplete="new-password" required>
+                <span class="field__hint">Minimal 6 karakter.</span>
+            </div>
+            <div class="field">
+                <label class="field__label" for="konfirmasi">Ulangi password</label>
+                <input class="input" type="password" id="konfirmasi" name="konfirmasi"
+                       autocomplete="new-password" required>
+            </div>
+            <button class="btn btn--primary btn--block btn--lg" type="submit">Daftar</button>
         </form>
-        <p class="mt-3 mb-0 text-center">Sudah punya akun? <a href="login.php">Masuk</a></p>
-    </div></div>
-</div>
+
+        <p class="auth__switch">Sudah punya akun? <a href="login.php">Masuk</a></p>
+    </div>
+
+    <p class="auth__footnote">Warung Rasa &middot; Masakan rumahan dari usaha lokal.</p>
+</main>
 </body>
 </html>

@@ -133,7 +133,7 @@ function pesanan_status_badge(string $status): string
 
     [$color, $label] = $map[$status] ?? ['secondary', ucfirst($status)];
 
-    return '<span class="badge text-bg-' . $color . '">' . e($label) . '</span>';
+    return '<span class="badge badge--' . $color . '">' . e($label) . '</span>';
 }
 
 

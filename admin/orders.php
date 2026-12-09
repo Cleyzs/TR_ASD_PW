@@ -43,45 +43,60 @@ $daftar = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $pageTitle = 'Kelola Pesanan';
 require __DIR__ . '/header.php';
 ?>
-<h4 class="mb-3">Kelola Pesanan</h4>
+<div class="admin-page-head">
+    <div>
+        <p class="eyebrow">Transaksi masuk</p>
+        <h1>Kelola Pesanan</h1>
+    </div>
+</div>
 
-<div class="mb-3">
-    <a href="orders.php" class="btn btn-sm <?= $filter === '' ? 'btn-dark' : 'btn-outline-dark' ?>">Semua</a>
+<div class="filter-bar">
+    <a href="orders.php" class="filter-chip<?= $filter === '' ? ' is-active' : '' ?>">Semua</a>
     <?php foreach ($statusValid as $s): ?>
-        <a href="orders.php?status=<?= e($s) ?>" class="btn btn-sm <?= $filter === $s ? 'btn-dark' : 'btn-outline-dark' ?>"><?= e(ucfirst($s)) ?></a>
+        <a href="orders.php?status=<?= e($s) ?>" class="filter-chip<?= $filter === $s ? ' is-active' : '' ?>"><?= e(ucfirst($s)) ?></a>
     <?php endforeach; ?>
 </div>
 
-<div class="table-responsive">
-<table class="table table-bordered align-middle bg-white">
-    <thead><tr><th>Kode</th><th>Pelanggan</th><th>Tanggal</th><th>Total</th><th>Status</th><th>Ubah status</th><th>Aksi</th></tr></thead>
-    <tbody>
-    <?php if ($daftar === []): ?>
-        <tr><td colspan="7" class="text-center text-muted">Tidak ada pesanan.</td></tr>
-    <?php endif; ?>
-    <?php foreach ($daftar as $p): ?>
+<div class="table-wrap">
+    <table class="table">
+        <thead>
         <tr>
-            <td><?= e($p['kode_pesanan']) ?></td>
-            <td><?= e($p['nama']) ?></td>
-            <td><?= e(date('d/m/Y H:i', strtotime((string)$p['created_at']))) ?></td>
-            <td><?= e(rupiah($p['total_harga'])) ?></td>
-            <td><?= pesanan_status_badge((string)$p['status']) ?></td>
-            <td>
-                <form method="post" class="d-flex gap-2">
-                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                    <input type="hidden" name="id" value="<?= e($p['id']) ?>">
-                    <select name="status" class="form-select form-select-sm">
-                        <?php foreach ($statusValid as $s): ?>
-                            <option value="<?= e($s) ?>" <?= $p['status'] === $s ? 'selected' : '' ?>><?= e(ucfirst($s)) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                    <button class="btn btn-primary btn-sm">Simpan</button>
-                </form>
-            </td>
-            <td><a class="btn btn-outline-secondary btn-sm" href="order_detail.php?id=<?= e($p['id']) ?>">Detail</a></td>
+            <th>Kode</th>
+            <th>Pelanggan</th>
+            <th>Tanggal</th>
+            <th class="u-end">Total</th>
+            <th>Status</th>
+            <th>Ubah status</th>
+            <th>Aksi</th>
         </tr>
-    <?php endforeach; ?>
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+        <?php if ($daftar === []): ?>
+            <tr><td colspan="7" class="table__empty">Tidak ada pesanan.</td></tr>
+        <?php endif; ?>
+        <?php foreach ($daftar as $p): ?>
+            <tr>
+                <td class="u-strong u-nowrap"><?= e($p['kode_pesanan']) ?></td>
+                <td><?= e($p['nama']) ?></td>
+                <td class="u-nowrap"><?= e(date('d/m/Y H:i', strtotime((string)$p['created_at']))) ?></td>
+                <td class="u-end u-nowrap"><?= e(rupiah($p['total_harga'])) ?></td>
+                <td><?= pesanan_status_badge((string)$p['status']) ?></td>
+                <td>
+                    <form method="post" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                        <input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                        <select name="status" class="select">
+                            <?php foreach ($statusValid as $s): ?>
+                                <option value="<?= e($s) ?>" <?= $p['status'] === $s ? 'selected' : '' ?>><?= e(ucfirst($s)) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn--primary btn--sm">Simpan</button>
+                    </form>
+                </td>
+                <td><a class="btn btn--outline btn--sm" href="order_detail.php?id=<?= e($p['id']) ?>">Detail</a></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 </div>
 <?php require __DIR__ . '/footer.php'; ?>

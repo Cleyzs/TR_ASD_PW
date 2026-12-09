@@ -1,0 +1,206 @@
+/* ==========================================================================
+   responsive.css — Penyesuaian untuk layar lebih lebar
+   --------------------------------------------------------------------------
+   Mobile-first: semua aturan dasar sudah ada di file lain. Di sini kita hanya
+   MENAMBAH tata letak untuk breakpoint 480px, 768px, 1024px, dan 1280px.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. ≥ 480px — ponsel besar
+   -------------------------------------------------------------------------- */
+@media (min-width: 480px) {
+    /* Katalog mulai dua kolom. */
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Dua kartu statistik berdampingan. */
+    .stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Form admin dua kolom. */
+    .admin-form__row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .category-admin-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. ≥ 768px — tablet
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+    /* Hero menjadi dua kolom: teks di kiri, gambar di kanan. */
+    .catalog-hero {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        padding-block: var(--s-7);
+    }
+
+    .catalog-hero h1 {
+        font-size: var(--fs-hero);
+    }
+
+    /* Katalog tiga kolom. */
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Detail produk dua kolom. */
+    .product-detail {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: var(--s-7);
+    }
+
+    /* Grid meta & detail pesanan: kolom menyesuaikan lebar panel. */
+    .meta-grid {
+        grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    }
+
+    /* Di layar lebar tabel cukup mengikuti lebar wadah, tidak dipaksa melebar. */
+    .table {
+        min-width: 0;
+    }
+
+    .detail-layout {
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+
+    /* Checkout: form dan ringkasan berdampingan. */
+    .checkout-layout {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+
+    /* Baris keranjang menjadi satu baris rapi. */
+    .cart-item {
+        grid-template-columns: minmax(0, 2.4fr) repeat(3, minmax(0, 1fr)) auto;
+        align-items: center;
+        gap: var(--s-2) var(--s-4);
+    }
+
+    .cart-item__product {
+        grid-column: auto;
+    }
+
+    .cart-item__remove {
+        align-self: center;
+    }
+
+    /* Judul section katalog sejajar dengan jumlah hasil. */
+    .section-heading {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+
+    /* Footer dua sisi. */
+    .site-footer__inner {
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+    }
+
+    /* Navigasi admin melebar mendatar. */
+    .admin-header__inner {
+        flex-wrap: nowrap;
+    }
+
+    .admin-nav {
+        order: 0;
+        width: auto;
+        flex: 1;
+        align-items: center;
+    }
+
+    .admin-user {
+        margin-left: 0;
+    }
+
+    /* Statistik admin empat kolom. */
+    .stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .auth__card {
+        padding: var(--s-7);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. ≥ 1024px — laptop
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+    /* Pada layar lebar navigasi tampil mendatar; hamburger disembunyikan. */
+    .nav-toggle,
+    .nav-toggle__input {
+        display: none;
+    }
+
+    .site-nav {
+        display: flex;
+        order: 0;
+        width: auto;
+        align-items: center;
+        gap: var(--s-5);
+        padding-bottom: 0;
+    }
+
+    /* Paksa tetap flex meski checkbox sempat tercentang di layar kecil. */
+    .nav-toggle__input:checked ~ .site-nav {
+        display: flex;
+    }
+
+    .site-nav__list {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--s-1);
+    }
+
+    .site-nav__list--user {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+    }
+
+    .site-nav__link {
+        padding-inline: var(--s-3);
+    }
+
+    .site-nav__user {
+        padding-inline: var(--s-2);
+    }
+
+    /* Katalog tiga kolom tetap nyaman sampai 1279px. */
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Panel kategori admin boleh dua kolom penuh. */
+    .category-admin-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* --------------------------------------------------------------------------
+   4. ≥ 1280px — desktop lebar
+   -------------------------------------------------------------------------- */
+@media (min-width: 1280px) {
+    /* Katalog empat kolom sesuai brief. */
+    .product-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .catalog-hero {
+        padding-block: var(--s-8) var(--s-7);
+    }
+
+    .checkout-layout {
+        gap: var(--s-6);
+    }
+
+    .cart-item {
+        grid-template-columns: minmax(0, 2.8fr) repeat(3, minmax(0, 1fr)) auto;
+    }
+}

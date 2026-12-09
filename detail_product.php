@@ -44,7 +44,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'head
                 ? 'ID produk yang diminta tidak valid.'
                 : 'Produk mungkin sudah tidak tersedia atau telah dihapus.' ?>
         </p>
-        <a class="btn btn-earth" href="index.php">Kembali ke katalog</a>
+        <a class="btn btn--primary" href="index.php">Kembali ke katalog</a>
     </section>
 <?php else: ?>
     <nav class="detail-breadcrumb" aria-label="Navigasi breadcrumb">
@@ -57,7 +57,8 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'head
         <div class="product-detail-image">
             <?php if ($product['image_path'] !== null): ?>
                 <img src="uploads/products/<?= e($product['image_path']) ?>"
-                     alt="<?= e($product['name']) ?>">
+                     alt="<?= e($product['name']) ?>"
+                     onerror="var p = this.parentElement; this.remove(); p.classList.add('is-image-missing');">
             <?php else: ?>
                 <span class="product-image-placeholder" aria-hidden="true">MAKANAN</span>
             <?php endif; ?>
@@ -84,14 +85,14 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'head
                     <input type="hidden" name="action" value="add">
                     <input type="hidden" name="product_id" value="<?= e($product['id']) ?>">
                     <label for="qty">Jumlah</label>
-                    <input class="form-control quantity-input" id="qty" name="qty" type="number"
+                    <input class="input input--qty" id="qty" name="qty" type="number"
                            value="1" min="1" max="<?= e($product['stock']) ?>" required>
-                    <button class="btn btn-earth add-to-cart-button" type="submit">
+                    <button class="btn btn--primary btn--lg add-to-cart-button" type="submit">
                         Tambah ke keranjang
                     </button>
                 </form>
             <?php else: ?>
-                <button class="btn btn-earth add-to-cart-button" type="button" disabled>
+                <button class="btn btn--primary btn--lg add-to-cart-button" type="button" disabled>
                     Stok habis
                 </button>
             <?php endif; ?>

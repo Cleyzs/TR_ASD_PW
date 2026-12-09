@@ -16,7 +16,7 @@ $tampilkanError = static function (int $code, string $judul, string $pesan) use 
         <p class="eyebrow">Pesanan Saya</p>
         <h1><?= e($judul) ?></h1>
         <p><?= e($pesan) ?></p>
-        <a class="btn btn-earth" href="orders.php">Kembali ke riwayat pesanan</a>
+        <a class="btn btn--primary" href="orders.php">Kembali ke riwayat pesanan</a>
     </section>
     <?php
     require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php';
@@ -57,94 +57,116 @@ $currentIndex = $currentIndex === false ? 0 : (int) $currentIndex;
 
 require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h3 mb-0">Detail Pesanan</h1>
-    <a class="btn btn-outline-secondary" href="orders.php">Kembali ke Riwayat</a>
+<div class="page-head">
+    <div>
+        <p class="eyebrow">Pesanan <?= e($order['kode_pesanan']) ?></p>
+        <h1>Detail Pesanan</h1>
+    </div>
+    <a class="btn btn--outline" href="orders.php">Kembali ke Riwayat</a>
 </div>
 
-<div class="bg-white rounded shadow-sm p-4 mb-4">
-    <div class="row gy-3">
-        <div class="col-md-4">
-            <div class="text-muted small">Kode Pesanan</div>
-            <div class="fw-semibold"><?= e($order['kode_pesanan']) ?></div>
-        </div>
-        <div class="col-md-4">
-            <div class="text-muted small">Tanggal</div>
-            <div class="fw-semibold"><?= e(date('d/m/Y H:i', strtotime((string) $order['created_at']))) ?></div>
-        </div>
-        <div class="col-md-4">
-            <div class="text-muted small">Status</div>
-            <div><?= pesanan_status_badge($status) ?></div>
+<div class="panel">
+    <div class="panel__body">
+        <div class="meta-grid">
+            <div class="meta-item">
+                <p class="meta-item__label">Kode Pesanan</p>
+                <p class="meta-item__value"><?= e($order['kode_pesanan']) ?></p>
+            </div>
+            <div class="meta-item">
+                <p class="meta-item__label">Tanggal</p>
+                <p class="meta-item__value"><?= e(date('d/m/Y H:i', strtotime((string) $order['created_at']))) ?></p>
+            </div>
+            <div class="meta-item">
+                <p class="meta-item__label">Status</p>
+                <p><?= pesanan_status_badge($status) ?></p>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="bg-white rounded shadow-sm p-4 mb-4">
-    <h2 class="h5 mb-3">Status Pesanan</h2>
-    <ol class="list-group list-group-numbered">
-        <?php foreach ($steps as $key => $description): ?>
-            <?php $index = array_search($key, $stepKeys, true); ?>
-            <li class="list-group-item d-flex justify-content-between align-items-start
-                <?= $index !== false && $index <= $currentIndex ? 'list-group-item-success' : '' ?>">
-                <div class="ms-2 me-auto">
-                    <div class="fw-semibold"><?= e(ucfirst($key)) ?></div>
-                    <div class="text-muted small"><?= e($description) ?></div>
-                </div>
-                <?php if ($index !== false && $index <= $currentIndex): ?>
-                    <span class="badge text-bg-success rounded-pill">&#10003;</span>
-                <?php endif; ?>
-            </li>
-        <?php endforeach; ?>
-    </ol>
-</div>
+<div class="detail-layout section-block">
+    <div class="stack">
+        <section class="panel">
+            <div class="panel__head">
+                <h2 class="panel__title">Status Pesanan</h2>
+            </div>
+            <div class="panel__body">
+                <ol class="status-timeline">
+                    <?php foreach ($steps as $key => $description): ?>
+                        <?php $index = array_search($key, $stepKeys, true); ?>
+                        <li class="status-timeline__step<?= $index !== false && $index <= $currentIndex ? ' is-done' : '' ?>">
+                            <span class="status-timeline__marker" aria-hidden="true"></span>
+                            <div>
+                                <p class="status-timeline__title"><?= e(ucfirst($key)) ?></p>
+                                <p class="status-timeline__desc"><?= e($description) ?></p>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            </div>
+        </section>
 
-<div class="row g-4">
-    <div class="col-lg-7">
-        <div class="bg-white rounded shadow-sm">
-            <table class="table align-middle mb-0">
-                <thead>
-                <tr>
-                    <th>Produk</th>
-                    <th class="text-end">Harga</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-end">Subtotal</th>
-                </tr>
-                </thead>
-                <tbody>
-                <?php foreach ($details as $detail): ?>
+        <section class="panel">
+            <div class="panel__head">
+                <h2 class="panel__title">Rincian Produk</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
                     <tr>
-                        <td><?= e($detail['nama_produk']) ?></td>
-                        <td class="text-end"><?= e(rupiah($detail['harga_satuan'])) ?></td>
-                        <td class="text-center"><?= e($detail['qty']) ?></td>
-                        <td class="text-end"><?= e(rupiah($detail['subtotal'])) ?></td>
+                        <th>Produk</th>
+                        <th class="u-end">Harga</th>
+                        <th class="u-center">Qty</th>
+                        <th class="u-end">Subtotal</th>
                     </tr>
-                <?php endforeach; ?>
-                </tbody>
-                <tfoot>
-                <tr class="table-light">
-                    <th colspan="3" class="text-end">Total</th>
-                    <th class="text-end fs-5"><?= e(rupiah($order['total_harga'])) ?></th>
-                </tr>
-                </tfoot>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($details as $detail): ?>
+                        <tr>
+                            <td><?= e($detail['nama_produk']) ?></td>
+                            <td class="u-end u-nowrap"><?= e(rupiah($detail['harga_satuan'])) ?></td>
+                            <td class="u-center"><?= e($detail['qty']) ?></td>
+                            <td class="u-end u-nowrap"><?= e(rupiah($detail['subtotal'])) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                    <tfoot>
+                    <tr>
+                        <th colspan="3" class="u-end">Total</th>
+                        <th class="u-end u-nowrap"><?= e(rupiah($order['total_harga'])) ?></th>
+                    </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
     </div>
-    <div class="col-lg-5">
-        <div class="bg-white rounded shadow-sm p-4">
-            <h2 class="h5 mb-3">Data Pengiriman</h2>
-            <dl class="row mb-0">
-                <dt class="col-5">Nama penerima</dt>
-                <dd class="col-7"><?= e($order['nama_penerima']) ?></dd>
-                <dt class="col-5">Telepon</dt>
-                <dd class="col-7"><?= e($order['telepon']) ?></dd>
-                <dt class="col-5">Alamat</dt>
-                <dd class="col-7"><?= e($order['alamat']) ?></dd>
-                <dt class="col-5">Catatan</dt>
-                <dd class="col-7 mb-0">
-                    <?= $order['catatan'] === '' ? '<span class="text-muted">-</span>' : e($order['catatan']) ?>
-                </dd>
-            </dl>
+
+    <aside class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Data Pengiriman</h2>
         </div>
-    </div>
+        <div class="panel__body">
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <p class="meta-item__label">Nama penerima</p>
+                    <p class="meta-item__value"><?= e($order['nama_penerima']) ?></p>
+                </div>
+                <div class="meta-item">
+                    <p class="meta-item__label">Telepon</p>
+                    <p class="meta-item__value"><?= e($order['telepon']) ?></p>
+                </div>
+                <div class="meta-item">
+                    <p class="meta-item__label">Alamat</p>
+                    <p class="meta-item__value"><?= e($order['alamat']) ?></p>
+                </div>
+                <div class="meta-item">
+                    <p class="meta-item__label">Catatan</p>
+                    <p class="meta-item__value">
+                        <?= $order['catatan'] === '' ? '<span class="u-muted">-</span>' : e($order['catatan']) ?>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </aside>
 </div>
 <?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>
