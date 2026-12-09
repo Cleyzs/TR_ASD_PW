@@ -2,7 +2,7 @@
 <footer class="user-footer">
     <div class="container">
         <div class="d-flex flex-column flex-sm-row justify-content-between gap-2">
-            <span class="font-serif">Toko Online UMKM</span>
+            <span class="font-serif">Warung Rasa</span>
             <span>&copy; <?= date('Y') ?> &middot; Mendukung usaha lokal, satu pilihan pada satu waktu.</span>
         </div>
     </div>

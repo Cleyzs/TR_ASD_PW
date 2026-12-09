@@ -261,6 +261,19 @@ body.user-site {
     font-size: .9rem;
 }
 
+.catalog-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.2rem;
+}
+
+.catalog-search .form-control {
+    flex: 1 1 240px;
+    max-width: 420px;
+}
+
 .category-list {
     display: flex;
     flex-wrap: wrap;
@@ -400,6 +413,10 @@ body.user-site {
 
 .product-price {
     font-weight: 700;
+}
+
+.product-card-cart {
+    margin-top: 1rem;
 }
 
 .product-detail-link,

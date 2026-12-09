@@ -28,7 +28,7 @@ if (!isset($_POST['nama_penerima'])) {
             $form['nama_penerima'] = (string) $user['nama'];
         }
     } catch (PDOException $exception) {
-        // Tabel users belum ada (menunggu modul anggota 4/5) - abaikan.
+        
         error_log($exception->getMessage());
     }
 }
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->beginTransaction();
 
             try {
-                // Kunci baris produk supaya stok tidak berebut antar pesanan.
+                
                 $lockStatement = $pdo->prepare(
                     'SELECT id, name, price, stock FROM products WHERE id = :id FOR UPDATE'
                 );
@@ -175,7 +175,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (InvalidArgumentException $exception) {
         $errors[] = $exception->getMessage();
     } catch (PDOException $exception) {
-        // PDOException extends RuntimeException, jadi harus ditangkap lebih dulu.
+        
         error_log($exception->getMessage());
         $errors[] = 'Pesanan gagal disimpan karena masalah database. Coba lagi beberapa saat.';
     } catch (RuntimeException $exception) {
@@ -185,7 +185,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $total = cart_total($items);
 $pageTitle = 'Checkout';
-require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_header.php';
+require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <h1 class="h3 mb-3">Checkout</h1>
 <?php foreach ($errors as $error): ?>
@@ -242,4 +242,4 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         </div>
     </div>
 </div>
-<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_footer.php'; ?>
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'includes'
-    . DIRECTORY_SEPARATOR . 'bootstrap.php';
+    . DIRECTORY_SEPARATOR . 'auth.php';
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 $isEdit = $id !== false && $id !== null && $id > 0;
@@ -130,8 +130,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (InvalidArgumentException $exception) {
         $errors[] = $exception->getMessage();
     } catch (PDOException $exception) {
-        // PDOException extends RuntimeException, jadi harus ditangkap lebih dulu
-        // agar pesan SQL mentah tidak tampil ke pengguna.
         error_log($exception->getMessage());
         $errors[] = 'Data produk gagal disimpan. Periksa kembali koneksi dan struktur database.';
     } catch (RuntimeException $exception) {
@@ -140,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = $isEdit ? 'Edit Produk' : 'Tambah Produk';
-require dirname(__DIR__) . DIRECTORY_SEPARATOR . '_header.php';
+require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <h1 class="h3 mb-3"><?= e($pageTitle) ?></h1>
 <?php foreach ($errors as $error): ?>
@@ -149,7 +147,7 @@ require dirname(__DIR__) . DIRECTORY_SEPARATOR . '_header.php';
 <?php if ($categories === []): ?>
     <div class="alert alert-warning">
         Tambahkan kategori terlebih dahulu sebelum membuat produk.
-        <a href="../categories/index.php">Kelola kategori</a>
+        <a href="index.php#kategori">Kelola kategori</a>
     </div>
 <?php endif; ?>
 <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm">
@@ -200,4 +198,4 @@ require dirname(__DIR__) . DIRECTORY_SEPARATOR . '_header.php';
     <button class="btn btn-primary" type="submit" <?= $categories === [] ? 'disabled' : '' ?>>Simpan</button>
     <a class="btn btn-outline-secondary" href="index.php">Batal</a>
 </form>
-<?php require dirname(__DIR__) . DIRECTORY_SEPARATOR . '_footer.php'; ?>
+<?php require dirname(__DIR__) . DIRECTORY_SEPARATOR . 'footer.php'; ?>

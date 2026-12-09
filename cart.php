@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'app.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'cart.php';
 
+require_user();
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         verify_csrf_token($_POST['csrf_token'] ?? null);
@@ -63,7 +65,7 @@ $items = cart_items();
 $total = cart_total($items);
 $pageTitle = 'Keranjang Belanja';
 $katalogUrl = katalog_url();
-require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_header.php';
+require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Keranjang Belanja</h1>
@@ -110,15 +112,25 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
                     </td>
                     <td class="text-end"><?= e(rupiah($item['price'])) ?></td>
                     <td>
-                        <form method="post" class="d-flex gap-1 justify-content-center">
-                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                            <input type="hidden" name="action" value="update">
-                            <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
-                            <input type="number" class="form-control form-control-sm" name="qty"
-                                   value="<?= e($item['qty']) ?>" min="1" max="<?= e($item['stock']) ?>"
-                                   style="width: 80px;" required>
-                            <button type="submit" class="btn btn-sm btn-outline-secondary">Ubah</button>
-                        </form>
+                        <div class="d-flex align-items-center justify-content-center gap-2">
+                            <form method="post">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
+                                <input type="hidden" name="qty" value="<?= e($item['qty'] - 1) ?>">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                        aria-label="Kurangi jumlah" <?= $item['qty'] <= 1 ? 'disabled' : '' ?>>&minus;</button>
+                            </form>
+                            <span class="fw-semibold"><?= e($item['qty']) ?></span>
+                            <form method="post">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="product_id" value="<?= e($item['id']) ?>">
+                                <input type="hidden" name="qty" value="<?= e($item['qty'] + 1) ?>">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit"
+                                        aria-label="Tambah jumlah" <?= $item['qty'] >= $item['stock'] ? 'disabled' : '' ?>>+</button>
+                            </form>
+                        </div>
                     </td>
                     <td class="text-end fw-semibold"><?= e(rupiah($item['subtotal'])) ?></td>
                     <td class="text-center">
@@ -147,4 +159,4 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         <a class="btn btn-primary btn-lg" href="checkout.php">Checkout</a>
     </div>
 <?php endif; ?>
-<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_footer.php'; ?>
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'app.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'cart.php';
 
+require_user();
+
 $categoryId = null;
 if (isset($_GET['kategori']) && is_string($_GET['kategori'])) {
     $validatedCategoryId = filter_var($_GET['kategori'], FILTER_VALIDATE_INT);
@@ -11,6 +13,15 @@ if (isset($_GET['kategori']) && is_string($_GET['kategori'])) {
         $categoryId = $validatedCategoryId;
     }
 }
+
+$search = '';
+if (isset($_GET['q']) && is_string($_GET['q'])) {
+    $candidate = trim($_GET['q']);
+    if (mb_strlen($candidate) <= 100) {
+        $search = $candidate;
+    }
+}
+$searchQuery = $search !== '' ? 'q=' . rawurlencode($search) . '&' : '';
 
 $categoryStatement = db()->prepare(
     'SELECT c.id, c.name, COUNT(p.id) AS product_count
@@ -26,10 +37,18 @@ $sql = 'SELECT p.id, p.name, p.description, p.price, p.stock, p.image_path,
                c.name AS category_name
         FROM products p
         INNER JOIN categories c ON c.id = p.category_id';
+$conditions = [];
 $parameters = [];
 if ($categoryId !== null) {
-    $sql .= ' WHERE c.id = :category_id';
+    $conditions[] = 'c.id = :category_id';
     $parameters['category_id'] = $categoryId;
+}
+if ($search !== '') {
+    $conditions[] = "p.name LIKE :search_name ESCAPE '!'";
+    $parameters['search_name'] = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search) . '%';
+}
+if ($conditions !== []) {
+    $sql .= ' WHERE ' . implode(' AND ', $conditions);
 }
 $sql .= ' ORDER BY p.created_at DESC, p.id DESC';
 
@@ -39,14 +58,14 @@ $products = $productStatement->fetchAll();
 $featuredProduct = $products[0] ?? null;
 
 $pageTitle = 'Katalog Produk';
-require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_header.php';
+require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <section class="catalog-hero" aria-labelledby="hero-title">
     <div class="catalog-hero-copy">
-        <p class="eyebrow">Pilihan dari usaha lokal</p>
-        <h1 id="hero-title">Temukan hal baik, <span>dibuat dengan perhatian.</span></h1>
+        <p class="eyebrow">Cita rasa dari usaha lokal</p>
+        <h1 id="hero-title">Temukan rasa rumah, <span>dibuat dengan perhatian.</span></h1>
         <p class="hero-description">
-            Jelajahi produk pilihan dari pelaku UMKM. Pilih yang kamu suka dan dukung usaha lokal.
+            Hati-hati naruh di meja ruang tamu, tahu-tahu tinggal remahnya.
         </p>
         <a class="btn btn-earth" href="#katalog">Jelajahi katalog <span aria-hidden="true">&rarr;</span></a>
     </div>
@@ -68,7 +87,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
 <section class="catalog-section" id="katalog" aria-labelledby="catalog-title">
     <div class="section-heading">
         <div>
-            <p class="eyebrow">Kurasi untukmu</p>
+            <p class="eyebrow">Menu pilihan</p>
             <h2 id="catalog-title">Katalog produk</h2>
         </div>
         <?php if ($products !== []): ?>
@@ -76,13 +95,27 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         <?php endif; ?>
     </div>
 
+    <form class="catalog-search" method="get" action="index.php" role="search">
+        <?php if ($categoryId !== null): ?>
+            <input type="hidden" name="kategori" value="<?= e($categoryId) ?>">
+        <?php endif; ?>
+        <label class="visually-hidden" for="cari-produk">Cari nama</label>
+        <input class="form-control" id="cari-produk" name="q" type="search"
+               value="<?= e($search) ?>" maxlength="100"
+               placeholder="Cari nama...">
+        <button class="btn btn-earth" type="submit">Cari</button>
+        <?php if ($search !== ''): ?>
+            <a class="btn btn-outline-earth" href="index.php<?= $categoryId !== null ? '?kategori=' . e($categoryId) : '' ?>">Reset</a>
+        <?php endif; ?>
+    </form>
+
     <?php if ($categories !== []): ?>
         <nav class="category-list" aria-label="Filter kategori produk">
             <a class="category-chip<?= $categoryId === null ? ' is-active' : '' ?>"
-               href="index.php">Semua</a>
+               href="index.php<?= $search !== '' ? '?' . e(rtrim($searchQuery, '&')) : '' ?>">Semua</a>
             <?php foreach ($categories as $category): ?>
                 <a class="category-chip<?= $categoryId === (int) $category['id'] ? ' is-active' : '' ?>"
-                   href="index.php?kategori=<?= e($category['id']) ?>">
+                   href="index.php?<?= e($searchQuery) ?>kategori=<?= e($category['id']) ?>">
                     <?= e($category['name']) ?>
                     <span><?= e($category['product_count']) ?></span>
                 </a>
@@ -93,13 +126,17 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
     <?php if ($products === []): ?>
         <div class="empty-catalog">
             <span class="empty-catalog-mark" aria-hidden="true">○</span>
-            <h3><?= $categoryId === null ? 'Katalog masih disiapkan' : 'Belum ada produk di kategori ini' ?></h3>
+            <h3><?= $search !== '' ? 'Produk tidak ditemukan' : ($categoryId === null ? 'Katalog masih disiapkan' : 'Belum ada produk di kategori ini') ?></h3>
             <p>
-                <?= $categoryId === null
-                    ? 'Produk akan tampil di sini setelah tersedia.'
-                    : 'Coba pilih kategori lain untuk melihat produk yang tersedia.' ?>
+                <?php if ($search !== ''): ?>
+                    Tidak ada produk yang cocok dengan &ldquo;<?= e($search) ?>&rdquo;. Coba kata kunci lain.
+                <?php elseif ($categoryId === null): ?>
+                    Produk akan tampil di sini setelah tersedia.
+                <?php else: ?>
+                    Coba pilih kategori lain untuk melihat produk yang tersedia.
+                <?php endif; ?>
             </p>
-            <?php if ($categoryId !== null): ?>
+            <?php if ($search !== '' || $categoryId !== null): ?>
                 <a class="btn btn-outline-earth" href="index.php">Lihat semua produk</a>
             <?php endif; ?>
         </div>
@@ -108,13 +145,13 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
             <?php foreach ($products as $product): ?>
                 <div class="col-12 col-sm-6 col-lg-4">
                     <article class="product-card h-100">
-                        <a class="product-card-image" href="detail_produk.php?id=<?= e($product['id']) ?>"
+                        <a class="product-card-image" href="detail_product.php?id=<?= e($product['id']) ?>"
                            aria-label="Lihat detail <?= e($product['name']) ?>">
                             <?php if ($product['image_path'] !== null): ?>
                                 <img src="uploads/products/<?= e($product['image_path']) ?>"
                                      alt="<?= e($product['name']) ?>" loading="lazy">
                             <?php else: ?>
-                                <span class="product-image-placeholder" aria-hidden="true">UMKM</span>
+                                <span class="product-image-placeholder" aria-hidden="true">MAKANAN</span>
                             <?php endif; ?>
                             <?php if ((int) $product['stock'] < 1): ?>
                                 <span class="stock-label">Stok habis</span>
@@ -123,16 +160,23 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
                         <div class="product-card-body">
                             <p class="product-category"><?= e($product['category_name']) ?></p>
                             <h3>
-                                <a href="detail_produk.php?id=<?= e($product['id']) ?>">
+                                <a href="detail_product.php?id=<?= e($product['id']) ?>">
                                     <?= e($product['name']) ?>
                                 </a>
                             </h3>
                             <p class="product-description"><?= e($product['description']) ?></p>
                             <div class="product-card-bottom">
                                 <span class="product-price"><?= e(rupiah($product['price'])) ?></span>
-                                <a class="product-detail-link" href="detail_produk.php?id=<?= e($product['id']) ?>">
+                                <a class="product-detail-link" href="detail_product.php?id=<?= e($product['id']) ?>">
                                     Lihat detail <span aria-hidden="true">&rarr;</span>
                                 </a>
+                            </div>
+                            <div class="product-card-cart">
+                                <?= cart_add_form(
+                                    (int) $product['id'],
+                                    (int) $product['stock'],
+                                    'btn btn-earth btn-sm w-100'
+                                ) ?>
                             </div>
                         </div>
                     </article>
@@ -141,4 +185,4 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         </div>
     <?php endif; ?>
 </section>
-<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_footer.php'; ?>
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

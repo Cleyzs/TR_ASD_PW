@@ -1,6 +1,6 @@
 <?php
-// Dashboard Admin (Anggota 5)
-require_once __DIR__ . '/../includes/bootstrap.php'; // memuat app.php + require_admin()
+
+require_once __DIR__ . '/../includes/auth.php'; 
 
 function hitung($sql) {
     return db()->query($sql)->fetchColumn();
@@ -8,7 +8,7 @@ function hitung($sql) {
 
 $jmlProduk  = (int)hitung('SELECT COUNT(*) FROM products');
 $jmlPesanan = (int)hitung('SELECT COUNT(*) FROM pesanan');
-$jmlUser    = (int)hitung("SELECT COUNT(*) FROM users WHERE role = 'user'");
+$jmlUser    = (int)hitung('SELECT COUNT(*) FROM users');
 $pendapatan = hitung("SELECT COALESCE(SUM(total_harga), 0) FROM pesanan WHERE status = 'selesai'");
 
 $perStatus = ['diproses' => 0, 'dikirim' => 0, 'selesai' => 0];
@@ -23,7 +23,7 @@ $terbaru = db()->query(
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $pageTitle = 'Dashboard';
-require __DIR__ . '/_header.php';
+require __DIR__ . '/header.php';
 ?>
 <h4 class="mb-3">Dashboard</h4>
 
@@ -40,7 +40,7 @@ require __DIR__ . '/_header.php';
 
 <div class="mb-4">
     <?php foreach ($perStatus as $s => $jml): ?>
-        <a href="pesanan.php?status=<?= e($s) ?>" class="text-decoration-none me-3">
+        <a href="orders.php?status=<?= e($s) ?>" class="text-decoration-none me-3">
             <?= pesanan_status_badge($s) ?> <?= e($jml) ?> pesanan
         </a>
     <?php endforeach; ?>
@@ -48,7 +48,8 @@ require __DIR__ . '/_header.php';
 
 <div class="card">
     <div class="card-header d-flex justify-content-between">
-        <span>Pesanan terbaru</span><a href="pesanan.php">Lihat semua</a>
+        <span>Pesanan terbaru</span>
+        <span><a href="report.php">Laporan penjualan</a> &middot; <a href="orders.php">Lihat semua</a></span>
     </div>
     <div class="table-responsive">
     <table class="table mb-0">
@@ -59,7 +60,7 @@ require __DIR__ . '/_header.php';
         <?php endif; ?>
         <?php foreach ($terbaru as $p): ?>
             <tr>
-                <td><a href="pesanan_detail.php?id=<?= e($p['id']) ?>"><?= e($p['kode_pesanan']) ?></a></td>
+                <td><a href="order_detail.php?id=<?= e($p['id']) ?>"><?= e($p['kode_pesanan']) ?></a></td>
                 <td><?= e($p['nama']) ?></td>
                 <td><?= e(date('d/m/Y H:i', strtotime((string)$p['created_at']))) ?></td>
                 <td><?= e(rupiah($p['total_harga'])) ?></td>
@@ -70,4 +71,4 @@ require __DIR__ . '/_header.php';
     </table>
     </div>
 </div>
-<?php require __DIR__ . '/_footer.php'; ?>
+<?php require __DIR__ . '/footer.php'; ?>

@@ -1,17 +1,9 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Logika keranjang belanja (modul Anggota 2).
- *
- * Keranjang disimpan di session: $_SESSION['cart'] = [product_id => qty].
- * Harga, stok, dan nama produk SELALU diambil ulang dari tabel products,
- * jadi harga di session tidak bisa dimanipulasi dari browser.
- */
 
-/**
- * @return array<int, int> product_id => qty
- */
+
+
 function cart_raw(): array
 {
     $cart = $_SESSION['cart'] ?? [];
@@ -33,20 +25,13 @@ function cart_raw(): array
     return $clean;
 }
 
-/**
- * @param array<int, int> $cart
- */
+
 function cart_save(array $cart): void
 {
     $_SESSION['cart'] = $cart;
 }
 
-/**
- * Isi keranjang yang sudah digabung dengan data produk terbaru.
- * Produk yang sudah dihapus / stoknya habis otomatis dibuang.
- *
- * @return list<array{id:int, name:string, price:float, stock:int, image_path:?string, qty:int, subtotal:float}>
- */
+
 function cart_items(): array
 {
     $cart = cart_raw();
@@ -111,11 +96,7 @@ function cart_items(): array
     return $items;
 }
 
-/**
- * Tambah produk ke keranjang. Qty otomatis dibatasi jumlah stok.
- *
- * @return int qty akhir di keranjang
- */
+
 function cart_add(int $productId, int $qty = 1): int
 {
     if ($productId < 1) {
@@ -147,9 +128,7 @@ function cart_add(int $productId, int $qty = 1): int
     return $newQty;
 }
 
-/**
- * Ubah jumlah. Qty 0 atau kurang berarti hapus item.
- */
+
 function cart_update(int $productId, int $qty): void
 {
     if ($productId < 1) {
@@ -196,9 +175,7 @@ function cart_clear(): void
     unset($_SESSION['cart']);
 }
 
-/**
- * @param list<array{subtotal: float}> $items
- */
+
 function cart_total(array $items): float
 {
     $total = 0.0;
@@ -219,16 +196,7 @@ function cart_count(): int
     return $count;
 }
 
-/**
- * Tombol "Tambah ke Keranjang" siap pakai untuk halaman katalog/detail
- * produk milik anggota 1. Cukup panggil:
- *
- *   require_once __DIR__ . '/includes/app.php';
- *   require_once __DIR__ . '/includes/cart.php';
- *   echo cart_add_form($product['id'], (int) $product['stock']);
- *
- * Form mengirim POST ke cart.php (action=add).
- */
+
 function cart_add_form(
     int $productId,
     int $stock,

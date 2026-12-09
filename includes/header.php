@@ -9,27 +9,21 @@ $userId = current_user_id();
 $userName = $_SESSION['nama'] ?? null;
 $katalogUrl = katalog_url();
 
-if (is_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'logout.php')) {
-    $logoutUrl = 'logout.php';
-} elseif (is_file(dirname(__DIR__) . DIRECTORY_SEPARATOR . 'dev_session.php')) {
-    $logoutUrl = 'dev_session.php?logout=1';
-} else {
-    $logoutUrl = null;
-}
+$logoutUrl = 'logout.php';
 ?>
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($pageTitle ?? 'Toko Online') ?> - Toko Online UMKM</title>
+    <title><?= e($pageTitle ?? 'Warung Rasa') ?> - Warung Rasa</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="assets/css/user.css" rel="stylesheet">
+    <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body class="user-site d-flex flex-column min-vh-100">
 <nav class="navbar navbar-expand-lg navbar-light user-navbar">
     <div class="container">
-        <a class="navbar-brand" href="<?= e($katalogUrl) ?>">Toko Online UMKM</a>
+        <a class="navbar-brand" href="<?= e($katalogUrl) ?>">Warung Rasa</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navUtama"
                 aria-controls="navUtama" aria-expanded="false" aria-label="Buka navigasi">
             <span class="navbar-toggler-icon"></span>

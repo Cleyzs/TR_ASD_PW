@@ -1,10 +1,10 @@
 <?php
-// Kelola Pesanan Admin (Anggota 5)
-require_once __DIR__ . '/../includes/bootstrap.php'; // memuat app.php + require_admin()
+
+require_once __DIR__ . '/../includes/auth.php'; 
 
 $statusValid = ['diproses', 'dikirim', 'selesai'];
 
-// Ubah status (POST)
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         verify_csrf_token($_POST['csrf_token'] ?? null);
@@ -21,11 +21,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } catch (InvalidArgumentException $ex) {
         set_flash('danger', $ex->getMessage());
     }
-    header('Location: pesanan.php');
+    header('Location: orders.php');
     exit;
 }
 
-// Daftar pesanan (filter status opsional)
+
 $filter = (string)($_GET['status'] ?? '');
 $sql = 'SELECT p.id, p.kode_pesanan, p.total_harga, p.status, p.created_at, u.nama
         FROM pesanan p JOIN users u ON u.id = p.user_id';
@@ -41,14 +41,14 @@ $stmt->execute($params);
 $daftar = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 $pageTitle = 'Kelola Pesanan';
-require __DIR__ . '/_header.php';
+require __DIR__ . '/header.php';
 ?>
 <h4 class="mb-3">Kelola Pesanan</h4>
 
 <div class="mb-3">
-    <a href="pesanan.php" class="btn btn-sm <?= $filter === '' ? 'btn-dark' : 'btn-outline-dark' ?>">Semua</a>
+    <a href="orders.php" class="btn btn-sm <?= $filter === '' ? 'btn-dark' : 'btn-outline-dark' ?>">Semua</a>
     <?php foreach ($statusValid as $s): ?>
-        <a href="pesanan.php?status=<?= e($s) ?>" class="btn btn-sm <?= $filter === $s ? 'btn-dark' : 'btn-outline-dark' ?>"><?= e(ucfirst($s)) ?></a>
+        <a href="orders.php?status=<?= e($s) ?>" class="btn btn-sm <?= $filter === $s ? 'btn-dark' : 'btn-outline-dark' ?>"><?= e(ucfirst($s)) ?></a>
     <?php endforeach; ?>
 </div>
 
@@ -78,10 +78,10 @@ require __DIR__ . '/_header.php';
                     <button class="btn btn-primary btn-sm">Simpan</button>
                 </form>
             </td>
-            <td><a class="btn btn-outline-secondary btn-sm" href="pesanan_detail.php?id=<?= e($p['id']) ?>">Detail</a></td>
+            <td><a class="btn btn-outline-secondary btn-sm" href="order_detail.php?id=<?= e($p['id']) ?>">Detail</a></td>
         </tr>
     <?php endforeach; ?>
     </tbody>
 </table>
 </div>
-<?php require __DIR__ . '/_footer.php'; ?>
+<?php require __DIR__ . '/footer.php'; ?>

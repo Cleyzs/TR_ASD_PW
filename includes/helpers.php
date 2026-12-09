@@ -122,9 +122,7 @@ function rupiah(int|float|string $amount): string
     return 'Rp ' . number_format((float) $amount, 0, ',', '.');
 }
 
-/**
- * Badge status pesanan (diproses -> dikirim -> selesai).
- */
+
 function pesanan_status_badge(string $status): string
 {
     $map = [
@@ -138,9 +136,7 @@ function pesanan_status_badge(string $status): string
     return '<span class="badge text-bg-' . $color . '">' . e($label) . '</span>';
 }
 
-/**
- * ID user yang sedang login (di-set oleh modul autentikasi anggota 5).
- */
+
 function current_user_id(): ?int
 {
     $id = $_SESSION['user_id'] ?? null;
@@ -158,22 +154,9 @@ function current_user_id(): ?int
     return null;
 }
 
-/**
- * Halaman login. Selama modul autentikasi anggota 5 belum ada,
- * arahkan ke dev_session.php (file bantu lokal) bila tersedia.
- */
+
 function login_url(): string
 {
-    $root = dirname(__DIR__);
-
-    if (is_file($root . DIRECTORY_SEPARATOR . 'login.php')) {
-        return 'login.php';
-    }
-
-    if (is_file($root . DIRECTORY_SEPARATOR . 'dev_session.php')) {
-        return 'dev_session.php';
-    }
-
     return 'login.php';
 }
 
@@ -189,21 +172,9 @@ function require_user(): int
     redirect(login_url());
 }
 
-/**
- * Halaman katalog. Selama katalog anggota 1 belum ada, pakai halaman demo.
- */
+
 function katalog_url(): string
 {
-    $root = dirname(__DIR__);
-
-    if (is_file($root . DIRECTORY_SEPARATOR . 'index.php')) {
-        return 'index.php';
-    }
-
-    if (is_file($root . DIRECTORY_SEPARATOR . 'demo_produk.php')) {
-        return 'demo_produk.php';
-    }
-
     return 'index.php';
 }
 
@@ -222,3 +193,5 @@ function delete_product_image(?string $filename): void
         throw new RuntimeException('File gambar lama tidak dapat dihapus dari server.');
     }
 }
+
+

@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'app.php';
 require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'cart.php';
 
+require_user();
+
 $productId = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 $product = false;
 
@@ -29,7 +31,7 @@ if ($productId === false || $productId === null || $productId < 1) {
     }
 }
 
-require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_header.php';
+require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <?php if ($product === false): ?>
     <section class="detail-message">
@@ -57,7 +59,7 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
                 <img src="uploads/products/<?= e($product['image_path']) ?>"
                      alt="<?= e($product['name']) ?>">
             <?php else: ?>
-                <span class="product-image-placeholder" aria-hidden="true">UMKM</span>
+                <span class="product-image-placeholder" aria-hidden="true">MAKANAN</span>
             <?php endif; ?>
         </div>
         <div class="product-detail-content">
@@ -97,4 +99,4 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         </div>
     </article>
 <?php endif; ?>
-<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_footer.php'; ?>
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

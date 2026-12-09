@@ -5,10 +5,27 @@ require_once __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 
 
 $userId = require_user();
 
+$pageTitle = 'Detail Pesanan';
+
+
+$tampilkanError = static function (int $code, string $judul, string $pesan) use ($pageTitle): never {
+    http_response_code($code);
+    require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
+    ?>
+    <section class="detail-message">
+        <p class="eyebrow">Pesanan Saya</p>
+        <h1><?= e($judul) ?></h1>
+        <p><?= e($pesan) ?></p>
+        <a class="btn btn-earth" href="orders.php">Kembali ke riwayat pesanan</a>
+    </section>
+    <?php
+    require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php';
+    exit;
+};
+
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT);
 if ($id === false || $id === null || $id < 1) {
-    http_response_code(400);
-    exit('ID pesanan tidak valid.');
+    $tampilkanError(400, 'ID pesanan tidak valid', 'Tautan pesanan yang diminta tidak valid.');
 }
 
 $statement = db()->prepare('SELECT * FROM pesanan WHERE id = :id AND user_id = :user_id');
@@ -16,8 +33,7 @@ $statement->execute(['id' => $id, 'user_id' => $userId]);
 $order = $statement->fetch();
 
 if ($order === false) {
-    http_response_code(404);
-    exit('Pesanan tidak ditemukan.');
+    $tampilkanError(404, 'Pesanan tidak ditemukan', 'Pesanan ini tidak ada atau bukan milik akun kamu.');
 }
 
 $detailStatement = db()->prepare(
@@ -39,8 +55,7 @@ $stepKeys = array_keys($steps);
 $currentIndex = array_search($status, $stepKeys, true);
 $currentIndex = $currentIndex === false ? 0 : (int) $currentIndex;
 
-$pageTitle = 'Detail Pesanan';
-require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_header.php';
+require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
 ?>
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Detail Pesanan</h1>
@@ -132,4 +147,4 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user
         </div>
     </div>
 </div>
-<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'user_footer.php'; ?>
+<?php require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'footer.php'; ?>

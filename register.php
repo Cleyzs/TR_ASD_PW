@@ -1,5 +1,5 @@
 <?php
-// Register (Anggota 5). Role pendaftar selalu 'user'.
+
 require_once __DIR__ . '/includes/app.php';
 
 if (current_user_id() !== null) {
@@ -7,11 +7,11 @@ if (current_user_id() !== null) {
 }
 
 $errors = [];
-$nama = $email = '';
+$username = $nama = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $username   = trim((string)($_POST['username'] ?? ''));
     $nama       = trim((string)($_POST['nama'] ?? ''));
-    $email      = trim((string)($_POST['email'] ?? ''));
     $password   = (string)($_POST['password'] ?? '');
     $konfirmasi = (string)($_POST['konfirmasi'] ?? '');
 
@@ -21,26 +21,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = $ex->getMessage();
     }
 
-    // Validasi sisi server
-    if ($nama === '')                               $errors[] = 'Nama wajib diisi.';
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Format email tidak valid.';
-    if (strlen($password) < 6)                      $errors[] = 'Password minimal 6 karakter.';
-    if ($password !== $konfirmasi)                  $errors[] = 'Konfirmasi password tidak sama.';
+    if (!preg_match('/\A[a-zA-Z0-9_]{3,30}\z/', $username)) {
+        $errors[] = 'Username wajib diisi (3-30 karakter, huruf/angka/underscore).';
+    }
+    if ($nama === '') {
+        $errors[] = 'Nama wajib diisi.';
+    }
+    if (strlen($password) < 6) {
+        $errors[] = 'Password minimal 6 karakter.';
+    }
+    if ($password !== $konfirmasi) {
+        $errors[] = 'Konfirmasi password tidak sama.';
+    }
 
     if (!$errors) {
-        $cek = db()->prepare('SELECT id FROM users WHERE email = :email');
-        $cek->execute(['email' => $email]);
+        $cek = db()->prepare('SELECT id FROM users WHERE username = :username LIMIT 1');
+        $cek->execute(['username' => $username]);
         if ($cek->fetch()) {
-            $errors[] = 'Email sudah terdaftar.';
+            $errors[] = 'Username sudah terdaftar.';
         }
     }
 
     if (!$errors) {
-        $stmt = db()->prepare("INSERT INTO users (nama, email, password, role) VALUES (:nama, :email, :password, 'user')");
+        $stmt = db()->prepare(
+            "INSERT INTO users (username, nama, password, role)
+             VALUES (:username, :nama, :password, 'user')"
+        );
         $stmt->execute([
+            'username' => $username,
             'nama'     => $nama,
-            'email'    => $email,
-            'password' => password_hash($password, PASSWORD_DEFAULT), // disimpan sebagai hash
+            'password' => password_hash($password, PASSWORD_DEFAULT),
         ]);
         set_flash('success', 'Pendaftaran berhasil. Silakan masuk.');
         redirect('login.php');
@@ -52,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Daftar - Toko Online UMKM</title>
+    <title>Daftar - Warung Rasa</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -66,10 +76,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
         <form method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <div class="mb-3"><label class="form-label">Username</label>
+                <input name="username" class="form-control" maxlength="30" value="<?= e($username) ?>" required></div>
             <div class="mb-3"><label class="form-label">Nama</label>
                 <input name="nama" class="form-control" value="<?= e($nama) ?>" required></div>
-            <div class="mb-3"><label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" value="<?= e($email) ?>" required></div>
             <div class="mb-3"><label class="form-label">Password</label>
                 <input type="password" name="password" class="form-control" required></div>
             <div class="mb-3"><label class="form-label">Ulangi password</label>
