@@ -94,73 +94,73 @@ INSERT INTO categories (name, description) VALUES
 ON DUPLICATE KEY UPDATE name = name;
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Keripik Singkong Original', 'Keripik singkong kemasan 150 g, rasa original.', 20000.00, 20, NULL
+SELECT c.id, 'Keripik Singkong Original', 'Keripik singkong kemasan 150 g, rasa original.', 20000.00, 20, 'no-brand_keripik-singkong-original-500gram-_full01.webp'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Keripik Singkong Original');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Keripik Singkong Balado', 'Keripik singkong kemasan 150 g, rasa balado.', 21000.00, 15, NULL
+SELECT c.id, 'Keripik Singkong Balado', 'Keripik singkong kemasan 150 g, rasa balado.', 21000.00, 15, 'cbdca60c088b3307adf9d32b88d31a21.png_720x720q80.png'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Keripik Singkong Balado');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Keripik Pisang Madu', 'Keripik pisang kemasan 150 g, rasa madu.', 22000.00, 18, NULL
+SELECT c.id, 'Keripik Pisang Madu', 'Keripik pisang kemasan 150 g, rasa madu.', 22000.00, 18, 'sg-11134201-22120-j572xe1gu8kv91.jpg'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Keripik Pisang Madu');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Basreng Pedas', 'Basreng (bakso goreng) kemasan 100 g, rasa pedas.', 18000.00, 25, NULL
+SELECT c.id, 'Basreng Pedas', 'Basreng (bakso goreng) kemasan 100 g, rasa pedas.', 18000.00, 25, 'b0c494a0aaedf0d1777ac2b925b0fac8.jpg'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Basreng Pedas');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Makaroni Pedas', 'Makaroni goreng kemasan 80 g, rasa pedas.', 15000.00, 30, NULL
+SELECT c.id, 'Makaroni Pedas', 'Makaroni goreng kemasan 80 g, rasa pedas.', 15000.00, 30, 'no_brand_makaroni_pedas_100_gram_full01_fedjbtit.webp'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Makaroni Pedas');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Cookies Butter', 'Cookies butter kemasan 200 g.', 35000.00, 12, NULL
+SELECT c.id, 'Cookies Butter', 'Cookies butter kemasan 200 g.', 35000.00, 12, 'Holiday-Butter-Cookies-75.jpg'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Cookies Butter');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Brownies Panggang', 'Brownies panggang kemasan 150 g.', 40000.00, 10, NULL
+SELECT c.id, 'Brownies Panggang', 'Brownies panggang kemasan 150 g.', 40000.00, 10, 'resep-brownies-panggang.jpg'
 FROM categories c
 WHERE c.name = 'Camilan Kering'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Brownies Panggang');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Risoles Isi Ayam', 'Risoles isi ayam, isi 10 pcs, dikirim dalam keadaan frozen.', 45000.00, 10, NULL
+SELECT c.id, 'Risoles Isi Ayam', 'Risoles isi ayam, isi 10 pcs, dikirim dalam keadaan frozen.', 45000.00, 10, 'maxresdefault.jpg'
 FROM categories c
 WHERE c.name = 'Frozen Food'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Risoles Isi Ayam');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Pastel Goreng', 'Pastel goreng isi sayur dan daging, isi 10 pcs, dikirim frozen.', 40000.00, 12, NULL
+SELECT c.id, 'Pastel Goreng', 'Pastel goreng isi sayur dan daging, isi 10 pcs, dikirim frozen.', 40000.00, 12, 'photo.jpg'
 FROM categories c
 WHERE c.name = 'Frozen Food'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Pastel Goreng');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Dimsum Ayam', 'Dimsum ayam, isi 10 pcs, dikirim dalam keadaan frozen.', 50000.00, 8, NULL
+SELECT c.id, 'Dimsum Ayam', 'Dimsum ayam, isi 10 pcs, dikirim dalam keadaan frozen.', 50000.00, 8, 'Resep-Dimsum-Ayam-Lembut-Ala-Rumahan-Rasa-Restoran-.jpg'
 FROM categories c
 WHERE c.name = 'Frozen Food'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Dimsum Ayam');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Cireng Isi', 'Cireng isi ayam pedas, isi 10 pcs, dikirim frozen.', 35000.00, 14, NULL
+SELECT c.id, 'Cireng Isi', 'Cireng isi ayam pedas, isi 10 pcs, dikirim frozen.', 35000.00, 14, 'd70e76a5-0c79-43af-a16f-7557a5cbdc20.jpg~tplv-aphluv4xwc-resize-jpeg_700_0.jpg'
 FROM categories c
 WHERE c.name = 'Frozen Food'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Cireng Isi');
 
 INSERT INTO products (category_id, name, description, price, stock, image_path)
-SELECT c.id, 'Cireng Isi Pedas', 'Cireng isi pedas ekstra, isi 10 pcs.', 36000.00, 0, NULL
+SELECT c.id, 'Cireng Isi Pedas', 'Cireng isi pedas ekstra, isi 10 pcs.', 36000.00, 0, 'resep-cireng-isi-ayam-suwir-pedas.jpg'
 FROM categories c
 WHERE c.name = 'Frozen Food'
   AND NOT EXISTS (SELECT 1 FROM products p WHERE p.name = 'Cireng Isi Pedas');

@@ -55,7 +55,6 @@ $sql .= ' ORDER BY p.created_at DESC, p.id DESC';
 $productStatement = db()->prepare($sql);
 $productStatement->execute($parameters);
 $products = $productStatement->fetchAll();
-$featuredProduct = $products[0] ?? null;
 
 $pageTitle = 'Katalog Produk';
 require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'header.php';
@@ -70,52 +69,46 @@ require __DIR__ . DIRECTORY_SEPARATOR . 'includes' . DIRECTORY_SEPARATOR . 'head
         <a class="btn btn--primary btn--lg" href="#katalog">Jelajahi katalog <span aria-hidden="true">&rarr;</span></a>
     </div>
     <div class="catalog-hero-image">
-        <?php if ($featuredProduct !== null && $featuredProduct['image_path'] !== null): ?>
-            <img src="uploads/products/<?= e($featuredProduct['image_path']) ?>"
-                 alt="<?= e($featuredProduct['name']) ?>"
-                 onerror="var p = this.parentElement; this.remove(); p.classList.add('is-image-missing');">
-            <span class="hero-image-caption">Pilihan untuk hari ini</span>
-        <?php else: ?>
-            <div class="hero-art" role="img"
-                 aria-label="Ilustrasi semangkuk makanan hangat beruap dengan sumpit">
-                <svg class="hero-art__drawing" viewBox="0 0 420 315" aria-hidden="true" focusable="false">
-                    <!-- Bayangan mangkuk di meja -->
-                    <ellipse class="hero-art__shadow" cx="210" cy="290" rx="112" ry="10"/>
+        <!-- Banner selalu memakai ilustrasi siluet makanan, bukan foto produk. -->
+        <div class="hero-art" role="img"
+             aria-label="Ilustrasi semangkuk makanan hangat beruap dengan sumpit">
+            <svg class="hero-art__drawing" viewBox="0 0 420 315" aria-hidden="true" focusable="false">
+                <!-- Bayangan mangkuk di meja -->
+                <ellipse class="hero-art__shadow" cx="210" cy="290" rx="112" ry="10"/>
 
-                    <!-- Uap hangat -->
-                    <path class="hero-art__steam" d="M166 98 C146 78 180 62 162 40"/>
-                    <path class="hero-art__steam" d="M210 94 C190 72 224 56 206 34"/>
-                    <path class="hero-art__steam" d="M254 98 C234 78 268 62 250 40"/>
+                <!-- Uap hangat -->
+                <path class="hero-art__steam" d="M166 98 C146 78 180 62 162 40"/>
+                <path class="hero-art__steam" d="M210 94 C190 72 224 56 206 34"/>
+                <path class="hero-art__steam" d="M254 98 C234 78 268 62 250 40"/>
 
-                    <!-- Sumpit, ujungnya masuk ke mangkuk -->
-                    <g class="hero-art__sticks">
-                        <rect x="300" y="55" width="8" height="150" rx="4" transform="rotate(24 304 130)"/>
-                        <rect x="284" y="62" width="8" height="150" rx="4" transform="rotate(24 288 137)"/>
-                    </g>
+                <!-- Sumpit, ujungnya masuk ke mangkuk -->
+                <g class="hero-art__sticks">
+                    <rect x="300" y="55" width="8" height="150" rx="4" transform="rotate(24 304 130)"/>
+                    <rect x="284" y="62" width="8" height="150" rx="4" transform="rotate(24 288 137)"/>
+                </g>
 
-                    <!-- Badan mangkuk -->
-                    <path class="hero-art__bowl" d="M118 182 C118 250 156 286 210 286 C264 286 302 250 302 182 Z"/>
+                <!-- Badan mangkuk -->
+                <path class="hero-art__bowl" d="M118 182 C118 250 156 286 210 286 C264 286 302 250 302 182 Z"/>
 
-                    <!-- Nasi yang menggunung -->
-                    <path class="hero-art__rice" d="M130 182 C130 138 162 112 210 112 C258 112 290 138 290 182 Z"/>
+                <!-- Nasi yang menggunung -->
+                <path class="hero-art__rice" d="M130 182 C130 138 162 112 210 112 C258 112 290 138 290 182 Z"/>
 
-                    <!-- Bibir mangkuk -->
-                    <ellipse class="hero-art__rim" cx="210" cy="182" rx="97" ry="14"/>
+                <!-- Bibir mangkuk -->
+                <ellipse class="hero-art__rim" cx="210" cy="182" rx="97" ry="14"/>
 
-                    <!-- Telur dan irisan daun -->
-                    <circle class="hero-art__egg" cx="180" cy="162" r="15"/>
-                    <circle class="hero-art__yolk" cx="180" cy="162" r="7"/>
-                    <rect class="hero-art__herb" x="232" y="150" width="14" height="4" rx="2"
-                          transform="rotate(-18 239 152)"/>
-                    <rect class="hero-art__herb" x="242" y="162" width="12" height="4" rx="2"
-                          transform="rotate(12 248 164)"/>
+                <!-- Telur dan irisan daun -->
+                <circle class="hero-art__egg" cx="180" cy="162" r="15"/>
+                <circle class="hero-art__yolk" cx="180" cy="162" r="7"/>
+                <rect class="hero-art__herb" x="232" y="150" width="14" height="4" rx="2"
+                      transform="rotate(-18 239 152)"/>
+                <rect class="hero-art__herb" x="242" y="162" width="12" height="4" rx="2"
+                      transform="rotate(12 248 164)"/>
 
-                    <!-- Cabai sebagai aksen sambal -->
-                    <path class="hero-art__chili" d="M330 258 C340 244 368 240 382 248 C384 258 376 268 362 271 C348 274 336 268 330 258 Z"/>
-                    <path class="hero-art__chili-stem" d="M332 252 C326 244 328 236 336 232"/>
-                </svg>
-            </div>
-        <?php endif; ?>
+                <!-- Cabai sebagai aksen sambal -->
+                <path class="hero-art__chili" d="M330 258 C340 244 368 240 382 248 C384 258 376 268 362 271 C348 274 336 268 330 258 Z"/>
+                <path class="hero-art__chili-stem" d="M332 252 C326 244 328 236 336 232"/>
+            </svg>
+        </div>
     </div>
 </section>
 
